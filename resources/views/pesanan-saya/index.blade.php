@@ -4,11 +4,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pesanan Saya - Keripik Mentari</title>
+    <title>Pesanan Saya - YeneRo</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
@@ -30,98 +30,11 @@
             }
         }
     </script>
+    <style>[x-cloak]{display:none !important;}</style>
 </head>
 
 <body class="min-h-screen bg-mentari-gray font-sans text-stone-800" x-data="{ activeTab: 'semua' }">
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-20 gap-4">
-
-            <!-- Logo Brand + Slogan (Klik Logo kembali ke Beranda) -->
-            <a href="/" class="flex items-center gap-3 shrink-0 group" title="Kembali ke Beranda">
-                <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari Logo"
-                    class="h-12 sm:h-14 w-auto object-contain transition group-hover:scale-105">
-                
-                <div class="hidden sm:block border-l border-stone-200 pl-3">
-                    <span class="text-xs text-stone-500 font-bold tracking-wide block leading-tight">Oleh-Oleh Khas Malang</span>
-                </div>
-            </a>
-
-            <!-- Actions (Transaksional & Akun) -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-
-                <!-- Button Cek Pesanan -->
-                <a href="{{ route('orders.index') }}"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 hover:text-mentari-red transition"
-                    title="Cek Status Pesanan">
-                    <i data-lucide="package-search" class="h-4 w-4 text-mentari-red"></i>
-                    <span class="hidden xs:inline">Cek Pesanan</span>
-                </a>
-
-                <!-- Cart -->
-                <button @click="cartOpen = true"
-                    class="relative rounded-full p-2.5 text-stone-700 transition hover:bg-stone-100"
-                    title="Keranjang">
-                    <i data-lucide="shopping-bag" class="h-5 w-5"></i>
-                    <span x-show="cartCount > 0" x-text="cartCount"
-                        class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-mentari-red text-[10px] font-bold text-white"></span>
-                </button>
-
-                <!-- Account Dropdown -->
-                <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                    <button @click="open = !open"
-                        class="flex items-center gap-1.5 rounded-full p-2 sm:pl-2.5 sm:pr-3 text-stone-700 transition hover:bg-stone-100"
-                        title="Akun">
-                        <i data-lucide="user-circle" class="h-5 w-5"></i>
-                        @auth
-                            <span
-                                class="hidden lg:block text-xs font-bold max-w-[100px] truncate">{{ auth()->user()->name }}</span>
-                        @endauth
-                        <i data-lucide="chevron-down" class="h-3.5 w-3.5 hidden sm:block"></i>
-                    </button>
-
-                    <div x-show="open" x-cloak x-transition
-                        class="absolute right-0 mt-2 w-56 rounded-xl border border-stone-200 bg-white shadow-lg overflow-hidden text-xs">
-                        @guest
-                            <div class="p-2 space-y-1">
-                                <a href="{{ route('login') }}"
-                                    class="block rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">Masuk</a>
-                                <a href="{{ route('register') }}"
-                                    class="block rounded-lg bg-mentari-green px-3 py-2 font-bold text-white text-center hover:bg-mentari-green-dark">Daftar</a>
-                            </div>
-                        @endguest
-
-                        @auth
-                            <div class="px-4 py-3 border-b border-stone-100">
-                                <p class="font-bold text-stone-800">{{ auth()->user()->name }}</p>
-                                <p class="text-stone-500 text-[11px]">{{ auth()->user()->email }}</p>
-                            </div>
-                            <div class="p-2 space-y-1">
-                                @if (auth()->user()->isAdmin())
-                                    <a href="{{ route('admin.keripik.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">
-                                        <i data-lucide="shield-check" class="h-3.5 w-3.5 text-mentari-red"></i>
-                                        <span>Dashboard Admin</span>
-                                    </a>
-                                @endif
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                        class="w-full text-left flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-red-50 hover:text-mentari-red">
-                                        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
-                                        <span>Logout</span>
-                                    </button>
-                                </form>
-                            </div>
-                        @endauth
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</header>
+    <x-site-header />
     <!-- Header -->
     <header class="sticky top-0 z-40 border-b border-stone-200 bg-white shadow-sm">
         <div class="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
@@ -141,18 +54,22 @@
                     :class="activeTab === 'semua' ? 'border-mentari-red text-mentari-red border-b-2' :
                         'border-transparent hover:text-mentari-red'"
                     class="whitespace-nowrap px-4 py-3 transition-colors">Semua</button>
-                <button @click="activeTab = 'diproses'"
-                    :class="activeTab === 'diproses' ? 'border-mentari-red text-mentari-red border-b-2' :
+                <button @click="activeTab = 'belum-bayar'"
+                    :class="activeTab === 'belum-bayar' ? 'border-mentari-red text-mentari-red border-b-2' :
                         'border-transparent hover:text-mentari-red'"
-                    class="whitespace-nowrap px-4 py-3 transition-colors">Diproses</button>
+                    class="whitespace-nowrap px-4 py-3 transition-colors">Belum Bayar</button>
+                <button @click="activeTab = 'dikemas'"
+                    :class="activeTab === 'dikemas' ? 'border-mentari-red text-mentari-red border-b-2' :
+                        'border-transparent hover:text-mentari-red'"
+                    class="whitespace-nowrap px-4 py-3 transition-colors">Dikemas</button>
                 <button @click="activeTab = 'dikirim'"
                     :class="activeTab === 'dikirim' ? 'border-mentari-red text-mentari-red border-b-2' :
                         'border-transparent hover:text-mentari-red'"
-                    class="whitespace-nowrap px-4 py-3 transition-colors">Sedang Dikirim</button>
+                    class="whitespace-nowrap px-4 py-3 transition-colors">Dikirim</button>
                 <button @click="activeTab = 'selesai'"
                     :class="activeTab === 'selesai' ? 'border-mentari-red text-mentari-red border-b-2' :
                         'border-transparent hover:text-mentari-red'"
-                    class="whitespace-nowrap px-4 py-3 transition-colors">Telah Diterima</button>
+                    class="whitespace-nowrap px-4 py-3 transition-colors">Selesai</button>
                 <button @click="activeTab = 'batal'"
                     :class="activeTab === 'batal' ? 'border-mentari-red text-mentari-red border-b-2' :
                         'border-transparent hover:text-mentari-red'"
@@ -168,7 +85,8 @@
             @forelse ($pesanans ?? [] as $pesanan)
                 @php
                     $tabPesanan = match ($pesanan->status) {
-                        'pending', 'dibayar', 'diproses' => 'diproses',
+                        'pending' => 'belum-bayar',
+                        'dibayar', 'diproses' => 'dikemas',
                         'dikirim' => 'dikirim',
                         'selesai' => 'selesai',
                         'batal' => 'batal',
@@ -185,19 +103,19 @@
                     <div class="flex items-center justify-between border-b border-stone-100 pb-3">
                         <div class="flex items-center gap-2">
                             <i data-lucide="store" class="h-4 w-4 text-stone-600"></i>
-                            <span class="text-sm font-bold text-stone-800">Keripik Mentari</span>
+                            <span class="text-sm font-bold text-stone-800">YeneRo</span>
                         </div>
                         <span class="text-sm font-bold uppercase text-mentari-red">
                             @if ($pesanan->status === 'pending')
-                                Belum Bayar
+                                Menunggu Pembayaran
                             @elseif($pesanan->status === 'dibayar')
-                                Menunggu Konfirmasi
+                                Dibayar
                             @elseif($pesanan->status === 'diproses')
-                                Dikemas
+                                Sedang Diproses
                             @elseif($pesanan->status === 'dikirim')
                                 Sedang Dikirim
                             @elseif($pesanan->status === 'selesai')
-                                Telah Diterima
+                                Selesai
                             @elseif($pesanan->status === 'batal')
                                 Dibatalkan
                             @else
@@ -210,7 +128,7 @@
                     <div class="flex items-start gap-4 py-4 cursor-pointer" onclick="window.location.href='{{ route('orders.show', $pesanan->id) }}'">
                         <img src="{{ $pesanan->keripik->gambar_url ?? 'https://via.placeholder.com/80' }}"
                             alt="{{ $pesanan->keripik->nama ?? 'Produk' }}"
-                            class="h-20 w-20 rounded border border-stone-200 object-cover">
+                            class="h-20 w-20 rounded border border-stone-200 object-contain">
                         <div class="flex-1">
                             <h3 class="text-base font-semibold text-stone-800 line-clamp-2">
                                 {{ $pesanan->keripik->nama ?? 'Nama Produk' }}</h3>
@@ -293,12 +211,22 @@
                         <div class="flex justify-end gap-2">
                             <!-- Tombol Dinamis berdasarkan status -->
                             @if ($pesanan->status === 'pending')
-                                <a href="#"
+                                <a href="{{ route('checkout.payment', $pesanan->id) }}"
                                     class="rounded bg-mentari-green px-6 py-2 text-sm font-bold text-white transition hover:bg-mentari-green-dark">
                                     Bayar Sekarang
                                 </a>
-                                <button
-                                    class="rounded border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-600 transition hover:bg-stone-50">Batalkan</button>
+                                <form method="POST" action="{{ route('orders.sync', $pesanan->id) }}" class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                        class="rounded border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100">
+                                        Cek Status
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('orders.cancel', $pesanan->id) }}" onsubmit="return confirm('Batalkan pesanan ini?')" class="inline">
+                                    @csrf
+                                    <button type="submit"
+                                        class="rounded border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-600 transition hover:bg-stone-50">Batalkan</button>
+                                </form>
                             @elseif($pesanan->status === 'dikirim')
                                 <button
                                     class="rounded bg-mentari-green px-6 py-2 text-sm font-bold text-white transition hover:bg-mentari-green-dark">
@@ -332,6 +260,10 @@
         </div>
     </main>
 
+    <script src="{{ asset('js/motion.min.js') }}"></script>
+    <script src="{{ asset('js/lenis.min.js') }}"></script>
+    <script src="{{ asset('js/ui-motion.js') }}"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
 
@@ -361,6 +293,35 @@
                 document.body.removeChild(input);
             }
         }
+    </script>
+
+    <script>
+        (function () {
+            const pendingIds = @json(($pesanans ?? collect())->where('status', 'pending')->pluck('id')->values());
+            if (!pendingIds.length) return;
+            let attempts = 0;
+            const maxAttempts = 12;
+            const csrf = '{{ csrf_token() }}';
+            const interval = setInterval(async function () {
+                attempts++;
+                let changed = false;
+                for (let i = 0; i < pendingIds.length; i++) {
+                    try {
+                        const res = await fetch('/pesanan-saya/' + pendingIds[i] + '/sync', {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                        });
+                        const data = await res.json();
+                        if (data && data.changed) changed = true;
+                    } catch (e) { /* ignore */ }
+                }
+                if (changed) {
+                    clearInterval(interval);
+                    window.location.reload();
+                }
+                if (attempts >= maxAttempts) clearInterval(interval);
+            }, 5000);
+        })();
     </script>
 </body>
 

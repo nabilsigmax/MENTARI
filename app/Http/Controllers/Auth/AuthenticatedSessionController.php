@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        ActivityLog::record('login', 'Pengguna masuk ke sistem.');
+
         return to_route(Auth::user()->isAdmin() ? 'admin.keripik.index' : 'home');
     }
 
@@ -46,11 +49,15 @@ class AuthenticatedSessionController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        ActivityLog::record('register', 'Pengguna baru mendaftar.', $user);
+
         return to_route('home')->with('success', 'Akun berhasil dibuat. Selamat datang!');
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        ActivityLog::record('logout', 'Pengguna keluar dari sistem.');
+
         Auth::logout();
 
         $request->session()->invalidate();

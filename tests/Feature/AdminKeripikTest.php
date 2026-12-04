@@ -15,7 +15,7 @@ class AdminKeripikTest extends TestCase
 
     public function test_can_view_admin_keripik_index(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
         Keripik::factory()->create(['nama' => 'Keripik Apel Batu']);
 
         $response = $this->actingAs($user)->get(route('admin.keripik.index'));
@@ -28,7 +28,7 @@ class AdminKeripikTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'admin']);
         $file = UploadedFile::fake()->image('apel.jpg', 600, 600);
 
         $response = $this->actingAs($user)->post(route('admin.keripik.store'), [

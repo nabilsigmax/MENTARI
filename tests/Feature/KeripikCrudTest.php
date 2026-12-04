@@ -13,15 +13,17 @@ class KeripikCrudTest extends TestCase
 
     public function test_admin_can_view_the_keripik_dashboard(): void
     {
+        $admin = User::factory()->create(['role' => 'admin']);
         $keripik = Keripik::factory()->create(['nama' => 'Keripik Apel']);
 
-        $this->get(route('admin.keripik.index'))
+        $this->actingAs($admin)->get(route('admin.keripik.index'))
             ->assertOk()
             ->assertSee($keripik->nama);
     }
 
     public function test_admin_can_store_a_keripik(): void
     {
+        $admin = User::factory()->create(['role' => 'admin']);
         $payload = [
             'nama' => 'Keripik Nangka',
             'kategori' => 'Keripik Buah',
@@ -33,7 +35,7 @@ class KeripikCrudTest extends TestCase
             'is_active' => '1',
         ];
 
-        $this->post(route('admin.keripik.store'), $payload)
+        $this->actingAs($admin)->post(route('admin.keripik.store'), $payload)
             ->assertRedirect(route('admin.keripik.index'));
 
         $this->assertDatabaseHas('keripiks', [
@@ -46,7 +48,9 @@ class KeripikCrudTest extends TestCase
 
     public function test_keripik_requires_essential_fields(): void
     {
-        $this->post(route('admin.keripik.store'), [])
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.keripik.store'), [])
             ->assertSessionHasErrors(['nama', 'kategori', 'harga', 'stok', 'berat']);
 
         $this->assertDatabaseCount('keripiks', 0);
@@ -54,9 +58,10 @@ class KeripikCrudTest extends TestCase
 
     public function test_admin_can_update_and_delete_a_keripik(): void
     {
+        $admin = User::factory()->create(['role' => 'admin']);
         $keripik = Keripik::factory()->create(['nama' => 'Keripik Lama']);
 
-        $this->put(route('admin.keripik.update', $keripik), [
+        $this->actingAs($admin)->put(route('admin.keripik.update', $keripik), [
             'nama' => 'Keripik Baru',
             'kategori' => 'Keripik Buah',
             'harga' => 30000,
@@ -67,7 +72,7 @@ class KeripikCrudTest extends TestCase
 
         $this->assertDatabaseHas('keripiks', ['id' => $keripik->id, 'nama' => 'Keripik Baru', 'is_active' => 0]);
 
-        $this->delete(route('admin.keripik.destroy', $keripik))
+        $this->actingAs($admin)->delete(route('admin.keripik.destroy', $keripik))
             ->assertRedirect(route('admin.keripik.index'));
 
         $this->assertDatabaseMissing('keripiks', ['id' => $keripik->id]);

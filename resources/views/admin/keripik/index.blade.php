@@ -4,7 +4,7 @@
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">Katalog Produk Keripik</h1>
-            <p class="text-stone-500 text-sm mt-1">Kelola daftar varian keripik buah, tempe, dan paket oleh-oleh Mentari.</p>
+            <p class="text-stone-500 text-sm mt-1">Kelola daftar varian keripik buah, tempe, dan paket oleh-oleh YeneRo.</p>
         </div>
         
     </div>
@@ -146,7 +146,7 @@
                                 <div class="flex items-center gap-3.5">
                                     <div class="w-12 h-12 rounded-xl bg-stone-100 border border-stone-200/80 overflow-hidden shrink-0 flex items-center justify-center">
                                         @if($keripik->gambar_url)
-                                            <img src="{{ $keripik->gambar_url }}" alt="{{ $keripik->nama }}" class="w-full h-full object-cover">
+                                            <img src="{{ $keripik->gambar_url }}" alt="{{ $keripik->nama }}" class="w-full h-full object-contain">
                                         @else
                                             <i data-lucide="image" class="w-5 h-5 text-stone-400"></i>
                                         @endif

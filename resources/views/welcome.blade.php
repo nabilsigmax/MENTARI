@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#DC2626">
 
-    <title>Keripik Mentari - Oleh-Oleh Khas Malang</title>
+    <title>YeneRo - Oleh-Oleh Khas Malang</title>
     <meta name="description"
-        content="Keripik Mentari: Keripik Buah & Tempe Asli Khas Malang. Renyah alami, tanpa pengawet, diproses dengan teknologi vacuum frying modern.">
+        content="YeneRo: Keripik Buah & Tempe Asli Khas Malang. Renyah alami, tanpa pengawet, diproses dengan teknologi vacuum frying modern.">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -47,7 +47,7 @@
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
 
     @php
         $chatIsAuth = auth()->check();
@@ -159,6 +159,24 @@
         [x-cloak] {
             display: none !important;
         }
+    </style>
+    <style>
+        /* Perbesar skala tampilan di layar lebar agar tidak terlihat kecil */
+        @media (min-width: 1280px) {
+            html { font-size: 17px; }
+        }
+        @media (min-width: 1600px) {
+            html { font-size: 18px; }
+        }
+    </style>
+    <style>
+        html { scroll-behavior: smooth; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp .8s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-floaty { animation: floaty 3.2s ease-in-out infinite; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .animate-shimmer { background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
     </style>
 </head>
 
@@ -323,305 +341,112 @@
         }
     }" x-init="initSlider()">
 
-    <!-- TOP ANNOUNCEMENT BAR -->
-    <div class="bg-mentari-green text-white text-xs sm:text-sm py-2 px-4 font-medium tracking-wide overflow-hidden">
-        <marquee behavior="scroll" direction="left" scrollamount="10">
-            🛡️ Garansi Kerenyahan 100% & Ter sertifikasi Halal MUI: Kami Menjamin Keripik Apel Khas Malang Tetap
-            Renyah,
-            Aman, dan Higienis Sampai ke Tangan Anda dengan Pengiriman Ekstra Aman ke Seluruh Kota di Indonesia!
-        </marquee>
-    </div>
-
-    <!-- MAIN NAVBAR -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-20 gap-4">
-
-            <!-- Logo Brand + Slogan (Klik Logo kembali ke Beranda) -->
-            <a href="/" class="flex items-center gap-3 shrink-0 group" title="Kembali ke Beranda">
-                <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari Logo"
-                    class="h-12 sm:h-14 w-auto object-contain transition group-hover:scale-105">
-                
-                <div class="hidden sm:block border-l border-stone-200 pl-3">
-                    <span class="text-xs text-stone-500 font-bold tracking-wide block leading-tight">Oleh-Oleh Khas Malang</span>
+  
+    <x-site-header :has-cart="true" />
+    @isset($banners)
+        @if ($banners->isNotEmpty())
+            <!-- AUTO-SLIDING HERO BANNER CAROUSEL -->
+            <section id="beranda" class="relative max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 animate-fade-in-up" x-data="{
+                currentSlide: 0,
+                slideCount: {{ $banners->count() }},
+                timer: null,
+                startTimer() { this.timer = setInterval(() => { this.nextSlide(); }, 5000); },
+                clearTimer() { clearInterval(this.timer); },
+                nextSlide() { this.currentSlide = (this.currentSlide === this.slideCount - 1) ? 0 : this.currentSlide + 1; },
+                prevSlide() { this.currentSlide = (this.currentSlide === 0) ? this.slideCount - 1 : this.currentSlide - 1; },
+                goToSlide(index) { this.currentSlide = index; }
+            }" x-init="startTimer()" @mouseenter="clearTimer()" @mouseleave="startTimer()">
+                <div class="pointer-events-none absolute -inset-6 -z-10 overflow-hidden">
+                    <div class="absolute top-10 left-10 w-40 h-40 bg-mentari-red/20 rounded-full blur-3xl animate-floaty"></div>
+                    <div class="absolute bottom-10 right-10 w-52 h-52 bg-mentari-gold/20 rounded-full blur-3xl animate-floaty" style="animation-delay: 1.2s;"></div>
+                    <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-mentari-green/10 rounded-full blur-3xl animate-pulse"></div>
                 </div>
-            </a>
-
-            <!-- Actions (Transaksional & Akun) -->
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-
-                <!-- Button Cek Pesanan -->
-                <a href="{{ route('orders.index') }}"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 hover:text-mentari-red transition"
-                    title="Cek Status Pesanan">
-                    <i data-lucide="package-search" class="h-4 w-4 text-mentari-red"></i>
-                    <span class="hidden xs:inline">Cek Pesanan</span>
-                </a>
-
-                <!-- Cart -->
-                <button @click="cartOpen = true"
-                    class="relative rounded-full p-2.5 text-stone-700 transition hover:bg-stone-100"
-                    title="Keranjang">
-                    <i data-lucide="shopping-bag" class="h-5 w-5"></i>
-                    <span x-show="cartCount > 0" x-text="cartCount"
-                        class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-mentari-red text-[10px] font-bold text-white"></span>
-                </button>
-
-                <!-- Account Dropdown -->
-                <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                    <button @click="open = !open"
-                        class="flex items-center gap-1.5 rounded-full p-2 sm:pl-2.5 sm:pr-3 text-stone-700 transition hover:bg-stone-100"
-                        title="Akun">
-                        <i data-lucide="user-circle" class="h-5 w-5"></i>
-                        @auth
-                            <span
-                                class="hidden lg:block text-xs font-bold max-w-[100px] truncate">{{ auth()->user()->name }}</span>
-                        @endauth
-                        <i data-lucide="chevron-down" class="h-3.5 w-3.5 hidden sm:block"></i>
-                    </button>
-
-                    <div x-show="open" x-cloak x-transition
-                        class="absolute right-0 mt-2 w-56 rounded-xl border border-stone-200 bg-white shadow-lg overflow-hidden text-xs">
-                        @guest
-                            <div class="p-2 space-y-1">
-                                <a href="{{ route('login') }}"
-                                    class="block rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">Masuk</a>
-                                <a href="{{ route('register') }}"
-                                    class="block rounded-lg bg-mentari-green px-3 py-2 font-bold text-white text-center hover:bg-mentari-green-dark">Daftar</a>
-                            </div>
-                        @endguest
-
-                        @auth
-                            <div class="px-4 py-3 border-b border-stone-100">
-                                <p class="font-bold text-stone-800">{{ auth()->user()->name }}</p>
-                                <p class="text-stone-500 text-[11px]">{{ auth()->user()->email }}</p>
-                            </div>
-                            <div class="p-2 space-y-1">
-                                @if (auth()->user()->isAdmin())
-                                    <a href="{{ route('admin.keripik.index') }}"
-                                        class="flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">
-                                        <i data-lucide="shield-check" class="h-3.5 w-3.5 text-mentari-red"></i>
-                                        <span>Dashboard Admin</span>
-                                    </a>
-                                @endif
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit"
-                                        class="w-full text-left flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-red-50 hover:text-mentari-red">
-                                        <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
-                                        <span>Logout</span>
-                                    </button>
-                                </form>
-                            </div>
-                        @endauth
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</header>
-    <!-- AUTO-SLIDING HERO BANNER CAROUSEL -->
-    <section id="beranda" class="relative max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8" x-data="{
-        currentSlide: 0,
-        slideCount: 3,
-        timer: null,
-    
-        startTimer() {
-            this.timer = setInterval(() => {
-                this.nextSlide();
-            }, 5000);
-        },
-        clearTimer() {
-            clearInterval(this.timer);
-        },
-        nextSlide() {
-            this.currentSlide = (this.currentSlide === this.slideCount - 1) ? 0 : this.currentSlide + 1;
-        },
-        prevSlide() {
-            this.currentSlide = (this.currentSlide === 0) ? this.slideCount - 1 : this.currentSlide - 1;
-        },
-        goToSlide(index) {
-            this.currentSlide = index;
-        }
-    }"
-        x-init="startTimer()" @mouseenter="clearTimer()" @mouseleave="startTimer()">
-        <div
-            class="relative overflow-hidden rounded-3xl shadow-sm border border-stone-200/80 min-h-[550px] sm:min-h-[420px] md:min-h-[460px]">
-            <div class="flex w-full h-full transition-transform duration-500 ease-in-out absolute inset-0"
-                :style="`transform: translateX(-${currentSlide * 100}%);`">
-                <!-- SLIDE 1: KERIPIK TERLARIS -->
-                <div
-                    class="w-full h-full flex-shrink-0 p-6 sm:p-10 md:p-14 bg-gradient-to-r from-[#fff8e1] via-[#ffecb3] to-[#ffe082] flex items-center justify-between">
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
-                        <div class="md:col-span-7 space-y-3 sm:space-y-4 text-left">
-                            <span
-                                class="inline-block text-xs sm:text-sm font-bold text-amber-900 uppercase tracking-wider bg-amber-200/80 px-3 py-1 rounded-full">
-                                ⭐ Paling Dicari Pelanggan
-                            </span>
-                            <h2
-                                class="text-3xl sm:text-5xl md:text-6xl font-black text-stone-900 tracking-tight leading-none">
-                                Koleksi Keripik <br>
-                                <span class="text-mentari-red">Terlaris khas Malang</span>
-                            </h2>
-                            <p class="text-stone-700 text-sm sm:text-base font-medium max-w-lg leading-relaxed">
-                                Nikmati deretan varian oleh-oleh favorit pilihan jutaan wisatawan. Dibuat dari bahan
-                                premium berkualitas tinggi dengan kerenyahan tiada tanding.
-                            </p>
-                            <div class="pt-2">
-                                <a href="/produk/terlaris"
-                                    class="inline-flex items-center gap-2 bg-mentari-green hover:bg-mentari-green-dark text-white px-6 py-3 rounded-full font-bold text-xs sm:text-sm shadow-md transition">
-                                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                                    <span>Lihat Detail Keripik Terlaris</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="md:col-span-5 flex items-center justify-center">
-                            <div
-                                class="relative bg-white/95 p-4 sm:p-6 rounded-3xl shadow-xl border border-amber-300 max-w-sm text-center">
-                                <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari"
-                                    class="h-16 w-auto object-contain mx-auto mb-2">
-                                <img src="/images/keripik-nangka.jpeg" alt="Keripik Terlaris"
-                                    class="w-full h-36 sm:h-44 object-cover rounded-2xl shadow-inner">
-                                <div class="mt-3 flex items-center justify-around text-xs font-bold text-stone-700">
-                                    <span>Pilihan Utama</span><span>•</span><span>Renyah
-                                        Gurih</span><span>•</span><span>Halal MUI</span>
+                <div class="relative overflow-hidden rounded-3xl shadow-sm border border-stone-200/80 min-h-[550px] sm:min-h-[420px] md:min-h-[460px]">
+                    <div class="flex w-full h-full transition-transform duration-500 ease-in-out absolute inset-0"
+                        :style="`transform: translateX(-${currentSlide * 100}%);`">
+                        @foreach ($banners as $banner)
+                            @php
+                                $bgStart = $banner->bg_start ?: '#fff8e1';
+                                $bgMid = $banner->bg_mid ?: '#ffecb3';
+                                $bgEnd = $banner->bg_end ?: '#ffe082';
+                                $textColor = $banner->text_color ?: '#1c1917';
+                                $highlightColor = $banner->highlight_color ?: '#DC2626';
+                                $buttonColor = $banner->button_color ?: '#16A34A';
+                                $badgeBg = $banner->badge_bg ?: '#fde68a';
+                            @endphp
+                            <div class="w-full h-full flex-shrink-0 p-6 sm:p-10 md:p-14 flex items-center justify-between"
+                                style="background: linear-gradient(to right, {{ $bgStart }}, {{ $bgMid }}, {{ $bgEnd }}); color: {{ $textColor }};">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
+                                    <div class="md:col-span-7 space-y-3 sm:space-y-4 text-left">
+                                        @if ($banner->badge)
+                                            <span class="inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+                                                style="background-color: {{ $badgeBg }}; color: {{ $textColor }};">
+                                                {{ $banner->badge }}
+                                            </span>
+                                        @endif
+                                        <h2 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none"
+                                            style="color: {{ $textColor }};">
+                                            {{ $banner->judul }} <br>
+                                            <span style="color: {{ $highlightColor }};">{{ $banner->judul_highlight ?: $banner->subjudul }}</span>
+                                        </h2>
+                                        @if ($banner->deskripsi)
+                                            <p class="text-stone-700 text-sm sm:text-base font-medium max-w-lg leading-relaxed">
+                                                {{ $banner->deskripsi }}
+                                            </p>
+                                        @endif
+                                        @if ($banner->tautan)
+                                            <div class="pt-2">
+                                                <a href="{{ $banner->tautan }}"
+                                                    class="inline-flex items-center gap-2 text-white px-6 py-3 rounded-full font-bold text-xs sm:text-sm shadow-md transition"
+                                                    style="background-color: {{ $buttonColor }};">
+                                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                                    <span>{{ $banner->teks_tombol ?: 'Lihat Detail' }}</span>
+                                                </a>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <div class="md:col-span-5 flex items-center justify-center">
+                                        <div class="relative overflow-hidden rounded-3xl shadow-xl border border-stone-200 max-w-sm">
+                                            @if ($banner->displayImage())
+                                                <img src="{{ $banner->displayImage() }}" alt="{{ $banner->displayName() }}"
+                                                    class="w-full h-48 sm:h-64 md:h-80 object-cover">
+                                            @else
+                                                <div class="w-full h-48 sm:h-64 md:h-80 flex items-center justify-center bg-stone-100 text-stone-400">
+                                                    <i data-lucide="image" class="h-12 w-12 opacity-50"></i>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endforeach
                     </div>
+
+                    @if ($banners->count() > 1)
+                        <button type="button" @click="prevSlide()"
+                            class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition hover:scale-105 z-20">
+                            <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                        </button>
+                        <button type="button" @click="nextSlide()"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition hover:scale-105 z-20">
+                            <i data-lucide="chevron-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                        </button>
+
+                        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full shadow-sm z-20">
+                            <template x-for="i in slideCount" :key="i">
+                                <button type="button" @click="goToSlide(i - 1)"
+                                    class="h-2 rounded-full transition-all duration-300"
+                                    :class="currentSlide === (i - 1) ? 'w-6 bg-mentari-red' : 'w-2 bg-stone-300 hover:bg-stone-400'"></button>
+                            </template>
+                        </div>
+                    @endif
                 </div>
+            </section>
+        @endif
+    @endisset
 
-                <!-- SLIDE 2: KERIPIK BAKSO ORIGINAL & PEDAS -->
-                <div
-                    class="w-full h-full flex-shrink-0 p-6 sm:p-10 md:p-14 bg-gradient-to-r from-[#ffebee] via-[#ffcdd2] to-[#ef9a9a] flex items-center justify-between">
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
-                        <div class="md:col-span-7 space-y-3 sm:space-y-4 text-left">
-                            <span
-                                class="inline-block text-xs sm:text-sm font-bold text-red-900 uppercase tracking-wider bg-red-200/80 px-3 py-1 rounded-full">
-                                🔥 Sensasi Gurih & Pedas Mantap
-                            </span>
-                            <h2
-                                class="text-3xl sm:text-5xl md:text-6xl font-black text-stone-900 tracking-tight leading-none">
-                                Keripik Bakso <br>
-                                <span class="text-mentari-red">Original & Pedas</span>
-                            </h2>
-                            <p class="text-stone-700 text-sm sm:text-base font-medium max-w-lg leading-relaxed">
-                                Sensasi makan bakso khas Malang dalam wujud keripik renyah! Tersedia varian Original
-                                gurih bumbu rempah dan Pedas cabai asli yang membakar lidah.
-                            </p>
-                            <div class="pt-2">
-                                <a href="/produk/keripik-bakso"
-                                    class="inline-flex items-center gap-2 bg-mentari-green hover:bg-mentari-green-dark text-white px-6 py-3 rounded-full font-bold text-xs sm:text-sm shadow-md transition">
-                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                    <span>Lihat Detail Keripik Bakso</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="md:col-span-5 flex items-center justify-center relative">
-                            <div class="flex items-center justify-center gap-3 sm:gap-4">
-                                <!-- Variant Original -->
-                                <a href="/produk/keripik-bakso-original" class="block group">
-                                    <div
-                                        class="relative bg-white/90 p-3 rounded-2xl shadow-md border border-red-200 text-center w-36 sm:w-44 transition group-hover:scale-105">
-                                        <span
-                                            class="absolute -top-2.5 -right-2 bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">Original</span>
-                                        <img src="/images/keripik-bakso-original.jpeg" alt="Keripik Bakso Original"
-                                            class="w-full h-24 sm:h-32 object-cover rounded-xl mb-2">
-                                        <div
-                                            class="font-extrabold text-xs text-stone-900 group-hover:text-mentari-red transition">
-                                            Bakso Original</div>
-                                        <div class="text-[10px] text-stone-500">Gurih Rempah</div>
-                                    </div>
-                                </a>
-                                <!-- Variant Pedas -->
-                                <a href="/produk/keripik-bakso-pedas" class="block group">
-                                    <div
-                                        class="relative bg-white/90 p-3 rounded-2xl shadow-md border-2 border-mentari-red text-center w-36 sm:w-44 transition group-hover:scale-105">
-                                        <span
-                                            class="absolute -top-2.5 -right-2 bg-mentari-red text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">Pedas
-                                            🔥</span>
-                                        <img src="/images/keripik-bakso-pedas.jpeg" alt="Keripik Bakso Pedas"
-                                            class="w-full h-24 sm:h-32 object-cover rounded-xl mb-2">
-                                        <div
-                                            class="font-extrabold text-xs text-stone-900 group-hover:text-mentari-red transition">
-                                            Bakso Pedas</div>
-                                        <div class="text-[10px] text-stone-500">Cabai Asli</div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SLIDE 3: KERIPIK MIX BUAH -->
-                <div
-                    class="w-full h-full flex-shrink-0 p-6 sm:p-10 md:p-14 bg-gradient-to-r from-[#e8f5e9] via-[#f1f8e9] to-[#dcedc8] flex items-center justify-between">
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center w-full">
-                        <div class="md:col-span-7 space-y-3 sm:space-y-4 text-left">
-                            <span
-                                class="inline-block text-xs sm:text-sm font-bold text-mentari-green-dark uppercase tracking-wider bg-green-200/80 px-3 py-1 rounded-full">
-                                🍍 100% Buah Asli Vacuum Frying
-                            </span>
-                            <h2
-                                class="text-3xl sm:text-5xl md:text-6xl font-black text-green-950 tracking-tight leading-none">
-                                Keripik Mix <br>
-                                <span class="text-mentari-green-dark">Buah Spesial</span>
-                            </h2>
-                            <p class="text-stone-600 text-xs sm:text-sm pt-1 max-w-md leading-relaxed">
-                                Kombinasi aneka buah manis segar khas daerah dalam satu kemasan! Tanpa pemanis buatan,
-                                diproses hygienis untuk menjaga nutrisi dan kerenyahan alami buah.
-                            </p>
-                            <div class="pt-2">
-                                <a href="/produk/keripik-mix-buah"
-                                    class="inline-flex items-center gap-2 bg-mentari-green hover:bg-mentari-green-dark text-white px-6 py-3 rounded-full font-bold text-xs sm:text-sm shadow-md transition">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                    <span>Lihat Detail Mix Buah</span>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="md:col-span-5 flex items-center justify-center">
-                            <div
-                                class="relative bg-white/95 p-4 sm:p-6 rounded-3xl shadow-xl border border-green-300 max-w-sm text-center">
-                                <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari"
-                                    class="h-16 w-auto object-contain mx-auto mb-2">
-                                <img src="/images/keripik-mix.jpeg" alt="Keripik Mix Buah"
-                                    class="w-full h-36 sm:h-44 object-cover rounded-2xl shadow-inner">
-                                <div class="mt-3 flex items-center justify-around text-xs font-bold text-stone-700">
-                                    <span>Aneka Buah</span><span>•</span><span>0%
-                                        Pemanis</span><span>•</span><span>Sehat & Alami</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- NAVIGATION BUTTONS -->
-            <button type="button" @click="prevSlide()"
-                class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition hover:scale-105 z-20">
-                <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-            </button>
-            <button type="button" @click="nextSlide()"
-                class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md flex items-center justify-center transition hover:scale-105 z-20">
-                <i data-lucide="chevron-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-            </button>
-
-            <!-- INDICATORS -->
-            <div
-                class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full shadow-sm z-20">
-                <template x-for="i in slideCount" :key="i">
-                    <button type="button" @click="goToSlide(i - 1)"
-                        class="h-2 rounded-full transition-all duration-300"
-                        :class="currentSlide === (i - 1) ? 'w-6 bg-mentari-red' : 'w-2 bg-stone-300 hover:bg-stone-400'"></button>
-                </template>
-            </div>
-        </div>
-    </section>
-
-    <!-- SECTION TITLE & SEARCH BAR -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 text-center">
+    <!-- SECTION TITLE & SEARCH BAR -->    <!-- SECTION TITLE & SEARCH BAR -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 text-center">
         <h3 class="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">Temukan Keripik Favoritmu</h3>
         <p class="text-xs sm:text-sm text-stone-500 mt-1">Pilih keripik favorit untuk menemani setiap momenmu.
         </p>
@@ -629,7 +454,7 @@
         <!-- Search Input di Bawah Header Katalogg -->
         <div class="mt-6 max-w-md mx-auto relative">
             <input type="text" x-model="searchQuery" placeholder="Cari produk keripik..."
-                class="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-full border border-stone-300 bg-white shadow-xs focus:outline-none focus:border-mentari-red focus:ring-1 focus:ring-mentari-red transition">
+                class="w-full pl-10 pr-10 py-3 text-sm sm:text-base rounded-full border border-stone-300 bg-white shadow-xs focus:outline-none focus:border-mentari-red focus:ring-1 focus:ring-mentari-red transition">
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
                 <i data-lucide="search" class="w-4 h-4"></i>
             </div>
@@ -643,15 +468,15 @@
 
     <!-- PRODUCT CATALOG -->
     <section id="produk" class="py-8 bg-stone-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
             <!-- Category Filter Buttons -->
             <div
-                class="flex flex-wrap items-center justify-center gap-1.5 bg-white p-1 rounded-xl text-xs font-bold border border-stone-200/80 shadow-xs mb-6 w-fit mx-auto">
+                class="flex flex-wrap items-center justify-center gap-1.5 bg-white p-1 rounded-xl text-sm font-bold border border-stone-200/80 shadow-xs mb-6 w-fit mx-auto">
                 <button @click="selectedCategory = 'all'"
                     :class="selectedCategory === 'all' ? 'bg-mentari-green text-white' :
                         'text-stone-600 hover:text-stone-900'"
-                    class="px-3.5 py-1.5 rounded-lg transition">
+                    class="px-3.5 py-2 rounded-lg transition">
                     Semua
                 </button>
                 @foreach ($categories ?? [] as $category)
@@ -681,39 +506,38 @@
             <!-- Products Grid -->
             <div x-show="filteredProducts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <template x-for="product in filteredProducts" :key="product.id">
-                    <div
+                    <div data-motion-card data-motion-hover
                         class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between hover:border-stone-400 transition shadow-xs">
 
-                        <div class="aspect-[16/10] overflow-hidden bg-stone-100">
-                            <img :src="product.image" :alt="product.name" class="w-full h-full object-cover">
-                        </div>
+                        <a :href="'/keripik/' + product.id" class="block aspect-[16/10] overflow-hidden bg-stone-100">
+                            <img :src="product.image" :alt="product.name" class="w-full h-full object-contain hover:scale-105 transition-transform duration-300">
+                        </a>
 
                         <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <div class="flex items-center justify-between text-xs text-stone-500 mb-1">
+                                <div class="flex items-center justify-between text-sm text-stone-500 mb-1">
                                     <span x-text="'Netto: ' + product.weight"></span>
                                     <span class="text-mentari-green-dark font-bold">Ready Stock</span>
                                 </div>
-                                <h3 class="font-bold text-stone-900 text-base" x-text="product.name"></h3>
-                                <p class="text-stone-600 text-xs mt-1 leading-relaxed" x-text="product.desc"></p>
+                                <h3 class="font-bold text-stone-900 text-lg" x-text="product.name"></h3>
                             </div>
 
                             <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
-                                <div class="font-extrabold text-mentari-red text-base"
+                                <div class="font-extrabold text-mentari-red text-lg"
                                     x-text="formatRupiah(product.price)"></div>
 
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" @click="addToCart(product)"
-                                        class="flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-mentari-green text-mentari-green-dark text-xs font-bold hover:bg-green-50 transition-colors"
+                                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-lg border border-mentari-green text-mentari-green-dark text-sm font-bold hover:bg-green-50 transition-colors"
                                         title="Tambah ke Keranjang">
-                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
                                         <span>Keranjang</span>
                                     </button>
                                     <a :href="'/keripik/' + product.id"
-                                        class="flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-mentari-green hover:bg-mentari-green-dark text-white text-xs font-bold transition-colors"
+                                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-lg bg-mentari-green hover:bg-mentari-green-dark text-white text-sm font-bold transition-colors"
                                         title="Lihat detail produk">
                                         <span>Detail</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                        
                                     </a>
                                 </div>
                             </div>
@@ -728,15 +552,16 @@
 
     <!-- KEUNGGULAN -->
     <section id="keunggulan" class="py-16 bg-white border-t border-stone-200/60">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
             <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Kenapa Memilih Keripik Mentari?</h2>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Kenapa Memilih YeneRo?</h2>
                 <p class="text-stone-600 text-sm mt-2">Kualitas rasa dan kerenyahan yang selalu terjaga untuk Anda.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
+                <div data-motion-card data-motion-hover
+                    class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
                     <div
                         class="w-10 h-10 rounded-xl bg-red-100 text-mentari-red flex items-center justify-center mb-4 font-bold">
                         <i data-lucide="leaf" class="w-5 h-5"></i>
@@ -748,7 +573,8 @@
                     </p>
                 </div>
 
-                <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
+                <div data-motion-card data-motion-hover
+                    class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
                     <div
                         class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-4 font-bold">
                         <i data-lucide="zap" class="w-5 h-5"></i>
@@ -760,7 +586,8 @@
                     </p>
                 </div>
 
-                <div class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
+                <div data-motion-card data-motion-hover
+                    class="bg-stone-50 p-6 rounded-2xl border border-stone-200/80 shadow-xs">
                     <div
                         class="w-10 h-10 rounded-xl bg-green-100 text-mentari-green-dark flex items-center justify-center mb-4 font-bold">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
@@ -777,12 +604,12 @@
 
     <!-- ABOUT & OUTLET -->
     <section id="tentang" class="py-16 bg-stone-50 border-t border-stone-200/60">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
 
                 <div class="space-y-4">
                     <span class="text-xs font-bold text-mentari-red uppercase tracking-wider">Tentang Kami</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Dedikasi Keripik Mentari</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Dedikasi YeneRo</h2>
                     <p class="text-stone-600 text-sm leading-relaxed">
                         Kami adalah produsen oleh-oleh khas Malang yang berfokus pada cita rasa autentik dan keaslian
                         bahan. Dengan bermitra bersama petani lokal Kota Batu & Malang, kami memastikan hasil panen
@@ -807,13 +634,13 @@
                 <!-- Outlet Info Box -->
                 <div id="kontak" class="space-y-4">
                     <h3 class="font-bold text-stone-900 text-lg">Outlet & Pemesanan</h3>
-                    <p class="text-sm leading-relaxed text-stone-600">Keripik Mentari tersedia di berbagai toko
+                    <p class="text-sm leading-relaxed text-stone-600">YeneRo tersedia di berbagai toko
                         oleh-oleh pilihan di Malang dan Batu.</p>
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <a href="https://www.google.com/maps/search/?api=1&query=Buah+Tangan+Jl.+Ir.+Soekarno+No.+374+Kota+Batu"
                             target="_blank" rel="noopener noreferrer"
-                            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm">
+                            data-motion-card class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm hover:-translate-y-1 transition-transform duration-300">
                             <div class="flex items-start gap-3"><i data-lucide="map-pin"
                                     class="h-5 w-5 shrink-0 text-mentari-red"></i>
                                 <div>
@@ -825,7 +652,7 @@
                         </a>
                         <a href="https://www.google.com/maps/search/?api=1&query=Goedang+Oleh+Oleh+Jl.+Simpang+Tenaga+Selatan+II+No.+12+Malang"
                             target="_blank" rel="noopener noreferrer"
-                            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm">
+                            data-motion-card class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm hover:-translate-y-1 transition-transform duration-300">
                             <div class="flex items-start gap-3"><i data-lucide="map-pin"
                                     class="h-5 w-5 shrink-0 text-mentari-red"></i>
                                 <div>
@@ -837,7 +664,7 @@
                         </a>
                         <a href="https://www.google.com/maps/search/?api=1&query=Manalagi+Strudel+Jl.+Borobudur+Agung+No.+22C+Malang"
                             target="_blank" rel="noopener noreferrer"
-                            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm">
+                            data-motion-card class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm hover:-translate-y-1 transition-transform duration-300">
                             <div class="flex items-start gap-3"><i data-lucide="map-pin"
                                     class="h-5 w-5 shrink-0 text-mentari-red"></i>
                                 <div>
@@ -849,7 +676,7 @@
                         </a>
                         <a href="https://www.google.com/maps/search/?api=1&query=Lapis+Tugu+Karangploso"
                             target="_blank" rel="noopener noreferrer"
-                            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm">
+                            data-motion-card class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm hover:-translate-y-1 transition-transform duration-300">
                             <div class="flex items-start gap-3"><i data-lucide="map-pin"
                                     class="h-5 w-5 shrink-0 text-mentari-red"></i>
                                 <div>
@@ -861,7 +688,7 @@
                         </a>
                         <a href="https://www.google.com/maps/search/?api=1&query=Lapis+Tugu+Pujon" target="_blank"
                             rel="noopener noreferrer"
-                            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm sm:col-span-2">
+                            data-motion-card class="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-red-200 hover:shadow-sm hover:-translate-y-1 transition-transform duration-300 sm:col-span-2">
                             <div class="flex items-start gap-3"><i data-lucide="map-pin"
                                     class="h-5 w-5 shrink-0 text-mentari-red"></i>
                                 <div>
@@ -935,7 +762,7 @@
     <!-- CLEAN FOOTER -->
     <!-- ENHANCED FOOTER -->
     <footer class="bg-stone-950 text-stone-300 pt-16 pb-8 border-t border-stone-800/80 font-sans">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
         <!-- Main Footer Links Grid -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-10 py-12 border-b border-stone-800/80">
@@ -943,11 +770,10 @@
             <!-- Brand Info & Corporate License (5 Columns) -->
             <div class="md:col-span-5 space-y-5">
                 <a href="#" class="inline-flex items-center gap-3 group">
-                    <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari Logo"
+                    <img src="{{ asset('images/logo.png') }}" alt="YeneRo Logo"
                         class="h-12 w-auto object-contain bg-white rounded-xl p-1.5 shadow-sm transition group-hover:scale-105">
                     <div>
-                        <span class="text-xl font-black tracking-tight text-white block leading-none">MENTARI</span>
-                        <span class="text-[11px] font-semibold tracking-wide text-mentari-gold block mt-1">by Yenero</span>
+                        <span class="text-xl font-black tracking-tight text-white block leading-none">YENERO</span>
                         <span class="text-[10px] text-stone-400 font-medium tracking-widest uppercase mt-1 block">Oleh-Oleh Khas Malang</span>
                     </div>
                 </a>
@@ -1061,7 +887,7 @@
         <!-- Corporate Bottom Bar -->
         <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500">
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2">
-                <p>&copy; {{ date('Y') }} <strong class="text-stone-300 font-semibold">Mentari by Yenero</strong>. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} <strong class="text-stone-300 font-semibold">YeneRo</strong>. All rights reserved.</p>
             </div>
 
             <div class="flex items-center gap-6">
@@ -1070,15 +896,7 @@
                     <span class="text-[11px] font-medium">Layanan Online Aktif</span>
                 </div>
 
-                @auth
-                    @if (auth()->user()->isAdmin())
-                        <a href="{{ route('admin.keripik.index') }}"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 border border-stone-800 px-3 py-1.5 font-semibold text-stone-300 transition hover:bg-stone-800 hover:text-white">
-                            <i data-lucide="shield-check" class="h-3.5 w-3.5 text-mentari-red"></i>
-                            <span>Admin Portal</span>
-                        </a>
-                    @endif
-                @endauth
+                
             </div>
         </div>
 
@@ -1109,7 +927,7 @@
                         <i data-lucide="headphones" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-sm">Chat Keripik Mentari</h4>
+                        <h4 class="font-bold text-sm">Chat YeneRo</h4>
                         <p class="text-[11px] text-green-100">Kami siap membantu Anda</p>
                     </div>
                 </div>
@@ -1133,7 +951,7 @@
             <!-- Chat Messages -->
             <template x-if="nameSubmitted">
                 <div class="flex-1 flex flex-col overflow-hidden">
-                    <div x-ref="chatBody" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div x-ref="chatBody" data-lenis-prevent class="flex-1 overflow-y-auto p-4 space-y-3">
                         <!-- Welcome message -->
                         <div class="flex justify-start" x-show="chatMessages.length === 0">
                             <div
@@ -1175,6 +993,11 @@
             </template>
         </div>
     </div>
+
+    <!-- Smooth Scroll (Lenis) & Animasi Card (Motion) -->
+    <script src="{{ asset('js/motion.min.js') }}"></script>
+    <script src="{{ asset('js/lenis.min.js') }}"></script>
+    <script src="{{ asset('js/ui-motion.js') }}"></script>
 
     <!-- Initialize Lucide Icons -->
     <script>

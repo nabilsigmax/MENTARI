@@ -1,0 +1,175 @@
+KATA PENGANTAR
+Puji syukur kami panjatkan kepada Tuhan Yang Maha Esa atas rahmat dan karunia-Nya, sehingga proyek Website E-Commerce Keripik Mentari dapat diselesaikan dengan baik. Laporan ini disusun sebagai bentuk dokumentasi dari proses perencanaan, perancangan, hingga pengembangan website yang bertujuan untuk membantu penjualan dan pengelolaan produk oleh-oleh khas Malang secara digital.
+Keripik Mentari merupakan platform e-commerce yang dikembangkan untuk mempermudah pengelolaan katalog produk, pemesanan, checkout, serta administrasi toko. Website ini menyediakan halaman utama dengan banner dinamis, katalog produk, keranjang belanja, checkout, dan dashboard admin. Dalam proses pengembangannya, kami berfokus pada dua aspek utama, yaitu implementasi antarmuka (UI/UX) yang menarik, intuitif, dan mudah digunakan serta pengembangan infrastruktur back-end yang mampu mendukung pengelolaan data secara terstruktur dan efisien.
+Kami berharap website Keripik Mentari dapat memberikan manfaat dalam mendukung penjualan dan pengelolaan produk oleh-oleh khas Malang serta menjadi salah satu langkah dalam pemanfaatan teknologi digital di lingkungan toko. Kami juga menyadari bahwa laporan dan website ini masih memiliki kekurangan. Oleh karena itu, kritik dan saran yang membangun sangat kami harapkan sebagai bahan evaluasi dan pengembangan di masa mendatang.
+Malang, 4 Juni 2026
+VARIS NUR RIZAL
+DAFTAR ISI
+DAFTAR TABEL
+Tabel 1 Jadwal Proyek
+   Minggu Ke- | Kegiatan
+   1-2 | Perancangan fitur dan desain awal
+   3-4 | Pengembangan back-end dan database
+   5-6 | Pengembangan front-end dan integrasi
+   7 | Pengujian dan perbaikan bug
+   8 | Dokumentasi dan presentasi
+   - | Pengelolaan konten (banner) dinamis oleh admin
+   - | Integrasi chat pelanggan dengan admin
+   - | Optimasi tampilan responsif
+   - | Publikasi website
+Tabel 1 Jadwal Proyek7
+DAFTAR GAMBAR
+gambar 1. 1 Halaman Utama14
+gambar 1. 2 Katalog Produk14
+gambar 1. 3 Detail Produk15
+gambar 1. 4 Keranjang & Checkout15
+gambar 1. 5 Dashboard Admin16
+gambar 1. 6 Riwayat Pesanan16
+BAB IPENDAHULUAN
+Latar Belakang
+Penjualan produk keripik oleh-oleh khas Malang masih dilakukan secara manual atau melalui media yang terpisah, sehingga pengelolaan katalog, pemesanan, dan administrasi kurang efisien. Diperlukan sebuah website yang mengintegrasikan seluruh kebutuhan penjualan dan pengelolaan produk dalam satu platform digital agar proses bisnis menjadi lebih efektif, praktis, dan terorganisir.
+Tujuan
+Proyek ini bertujuan membangun website e-commerce yang dapat membantu proses penjualan dan manajemen produk Keripik Mentari secara terpusat, serta mempermudah pelanggan dalam mencari, memesan, dan membayar produk.
+Manfaat
+Manfaat yang diharapkan dari pengembangan website Keripik Mentari adalah:
+Bagi Pelanggan :
+Memudahkan pencarian produk, pemesanan, dan checkout.
+Memudahkan melihat riwayat pesanan.
+Memudahkan komunikasi dengan admin melalui chat.
+Bagi Administrator :
+Memudahkan pengelolaan produk, kategori, banner, dan pesanan.
+Meningkatkan jangkauan penjualan dan efisiensi operasional.
+Mendukung pengelolaan toko secara digital dan terpusat.
+BAB IIKAJIAN PUSTAKA
+2.1Dasar teoritis
+Dalam pengembangan website Keripik Mentari digunakan teori UI/UX, front-end, back-end, dan database untuk memastikan tampilan menarik, mudah digunakan, dan data terkelola dengan baik.
+2.1.1User Interface (UI)
+UI merupakan tampilan visual yang dirancang agar pengguna dapat berinteraksi dengan website secara mudah dan nyaman.
+2.1.2User Experience (UX)
+UX adalah pengalaman pengguna saat menggunakan website, mencakup kemudahan, kenyamanan, dan kepuasan.
+2.1.3Front-end
+Front-end bertanggung jawab pada tampilan antarmuka pengguna menggunakan HTML, CSS, JavaScript, Tailwind CSS, dan Alpine.js.
+2.1.4Back-end
+Back-end menangani logika bisnis, pengolahan data, dan komunikasi server-database menggunakan Laravel dan PHP.
+2.1.5Database
+Database menyimpan data produk, kategori, banner, pesanan, dan pengguna secara terstruktur menggunakan MySQL (dev) dan SQLite (testing).
+BAB IIIPROSES KERJA
+3.1Desain Produk
+Desain produk berupa rancangan antarmuka website yang dikembangkan melalui proses coding front-end, dimulai dari konsep tampilan hingga implementasi menggunakan Blade dan Tailwind CSS.
+3.2Alur Perencanaan & Pelaksanaan
+A. Inisiasi Proyek
+Menjadi titik awal dimulainya seluruh kegiatan pengembangan proyek website e-commerce.
+B. Tahap Persiapan
+Analisis Kebutuhan: Mengidentifikasi permasalahan yang akan diselesaikan serta mengumpulkan kebutuhan website.
+Penentuan Tujuan Aplikasi: Menetapkan tema, visi, dan tujuan utama dari pengembangan website.
+Perancangan Fitur: Merancang daftar fitur-fitur yang akan diimplementasikan dalam website.
+Studi Referensi: Melakukan pencarian dan studi referensi desain website yang relevan sebagai acuan pengembangan.
+C. Tahap Perancangan Desain
+Pembuatan Mock-up: Membuat desain tampilan dan mock-up website menggunakan konsep UI/UX.
+Penentuan Elemen Visual: Melakukan pemilihan skema warna dan tipografi (jenis font) yang sesuai dengan target pengguna.
+Pengumpulan Aset Visual: Mencari, memilih, dan menata gambar serta ikon pendukung untuk website.
+Pengumpulan Informasi: Mengumpulkan informasi dan data terkait dengan domain website yang dirancang.
+D. Tahap Implementasi
+Perancangan Arsitektur Proyek Laravel:Menentukan struktur folder dan file pada proyek Laravel dengan memisahkan komponen tampilan (Blade), logika bisnis (Controller/Model), serta pengelolaan aset agar kode lebih terstruktur, modular, dan mudah dikembangkan.
+Implementasi Tampilan Website:Membangun tampilan website menggunakan Blade, Tailwind CSS, Alpine.js, dan Lucide Icons. Pengaturan warna, dimensi, dan tata letak disesuaikan untuk menciptakan tampilan yang menarik dan mudah digunakan (user-friendly).
+Integrasi Database pada MySQL:Menghubungkan website dengan MySQL sebagai database untuk menyimpan data produk, kategori, banner, pesanan, dan pengguna.
+Implementasi Fitur CRUD:
+Mengembangkan fitur CRUD (Create, Read, Update, Delete) yang memungkinkan admin untuk menambahkan, menampilkan, mengedit, dan menghapus data secara real-time.
+Pengujian Integrasi Backend dan Database:Melakukan pengujian komprehensif untuk memverifikasi bahwa data dapat tersimpan dan ditampilkan dengan akurasi tinggi, serta memastikan koneksi antara website dan database berfungsi dengan stabil dan lancar.
+E. Tahap Finishing
+Review Komprehensif:Melakukan pemeriksaan menyeluruh terhadap seluruh komponen proyek.
+Iterasi Perbaikan Desain:Memperbaiki elemen desain yang belum optimal atau kurang sempurna.
+Optimasi Visual:Mengatur dan menyesuaikan kembali ukuran font dan ikon agar sesuai dengan standar desain dan tampilan konsisten.
+F.  Dokumentasi Proyek
+Menyusun laporan dan dokumentasi yang mencakup seluruh proses pengembangan, spesifikasi teknis, dan panduan penggunaan website mulai awal hingga akhir proyek.
+G. Penutupan proyek
+Publikasi website kepada pelanggan agar dapat digunakan dengan sepenuhnya.
+3.3Alat dan Bahan
+Aplikasi Coding:
+Visual Studio Code – untuk melakukan coding.
+Laravel 12 – framework back-end PHP.
+PHP 8.3 – bahasa pemrograman back-end.
+Aplikasi Desain:
+Figma – platform desain UI/UX (referensi).
+Tailwind CSS CDN – styling antarmuka.
+Alpine.js & Lucide Icons – interaktivitas dan ikon.
+Hardware:
+Laptop – untuk desain, coding, dan pengujian.
+Handphone – pengujian responsif.
+Bahasa Pemrograman:
+PHP, Blade, JavaScript, SQL.
+3.4Jadwal Proyek
+Tabel 1 Jadwal Proyek
+   Minggu Ke- | Kegiatan
+   1-2 | Perancangan fitur dan desain awal
+   3-4 | Pengembangan back-end dan database
+   5-6 | Pengembangan front-end dan integrasi
+   7 | Pengujian dan perbaikan bug
+   8 | Dokumentasi dan presentasi
+   - | Pengelolaan konten (banner) dinamis oleh admin
+   - | Integrasi chat pelanggan dengan admin
+   - | Optimasi tampilan responsif
+   - | Publikasi website
+BAB IVHASIL PROYEK
+4.1Hasil Produk
+Hasil proyek yang telah dikembangkan adalah website e-commerce Keripik Mentari yang menyediakan katalog produk, keranjang belanja, checkout, dan dashboard admin untuk pengelolaan produk, kategori, banner, dan pesanan.
+4.2Tampilan Halaman Utama
+Halaman utama menampilkan banner hero dinamis, katalog produk dengan filter kategori, serta informasi toko.
+4.3Fitur Aplikasi
+Fitur utama: registrasi dan login pengguna, katalog produk keripik dan detail produk, keranjang belanja dan checkout, riwayat pesanan pelanggan, dashboard admin (CRUD produk, kategori, banner, dan pesanan), serta chat pelanggan dengan admin.
+4.4Keunggulan
+Data produk dan pesanan terpusat dalam satu platform, tampilan responsif, dan pengelolaan konten (banner) dapat dilakukan secara dinamis oleh admin.
+BAB VPENUTUP
+5.1Simpulan
+Berdasarkan seluruh proses pengembangan, website Keripik Mentari merupakan platform e-commerce yang dirancang untuk memudahkan penjualan dan pengelolaan produk oleh-oleh khas Malang. Implementasi UI/UX dan pengembangan back-end menggunakan Laravel membuat website berjalan optimal, responsif, dan interaktif.
+Struktur kode yang terorganisir dengan pemisahan antara komponen front-end dan back-end memudahkan proses pengembangan dan pemeliharaan website. Produk ini membuktikan bahwa teknologi digital dapat dimanfaatkan sebagai media penjualan yang efektif untuk memudahkan pengelolaan toko serta memfasilitasi pelanggan dengan teknologi digital.
+5.2Saran
+Website dapat dikembangkan lebih lanjut dengan integrasi pembayaran online, notifikasi pesanan, dan optimasi performa. Diperlukan admin untuk mengelola data dan konten secara berkala.
+DAFTAR PUSTAKA
+Laravel Documentation. (2026). Laravel 12. https://laravel.com/docs
+Tailwind CSS Documentation. (2026). Tailwind CSS. https://tailwindcss.com/docs
+MySQL Documentation. (2026). MySQL Reference Manual.
+Fu'adah, P. W., & Padmasari, A. C. (2023). Perancangan desain UI (User Interface).
+Sabillah. (2024). Implementasi Perancangan Desain Frontend.
+Banurea, M. S., & Nasution, M. I. P. (2023). Penerapan Teknologi Database dalam Pengelolaan Data Bisnis.
+Mubiarto, D. S., Isnanto, R. R., & Windasari, I. P. (2023). Perancangan User Interface dan User Experience (UI/UX).
+Hartawan, M. S. (2024). User-Centered Design pada User Interface (UI) / User Experience (UX).
+LAMPIRAN-LAMPIRAN
+
+LAMPIRAN 1 STRUKTUR TABEL BASIS DATA
+
+Tabel: users
+  id, name, email (unique), email_verified_at, password, remember_token, created_at, updated_at
+  password_reset_tokens: email (pk), token, created_at
+  sessions: id (pk), user_id, ip_address, user_agent, payload, last_activity
+
+Tabel: keripiks
+  id, nama, kategori, harga (decimal 15,2), stok (unsigned int, default 0), berat (varchar 50), deskripsi (text, nullable), gambar_url (nullable), is_active (bool, default true), created_at, updated_at
+  index: (is_active, kategori)
+
+Tabel: kategoris
+  id, nama (unique), created_at, updated_at
+  seed: Keripik Buah, Keripik Tempe & Gurih, Paket Bundling & Hampers
+
+Tabel: pesanans
+  id, keripik_id (fk), nama_pembeli, no_hp, alamat, jumlah, total_harga (bigint), metode_pembayaran, status (default pending), user_id (nullable fk), tanggal_dikirim, estimasi_tiba, tanggal_diterima, nomor_resi, midtrans_order_id, midtrans_transaction_status, created_at, updated_at
+
+Tabel: banners
+  id, nama/judul/title/name (nullable), gambar_url/image_url/image/gambar (nullable), deskripsi/description/subtitle/subjudul (nullable), tautan/link/link_url/url (nullable), urutan/order/position (default 0), is_active/active (default true), created_at, updated_at
+
+Tabel: chat_sessions
+  id, session_id (unique), customer_name, created_at, updated_at
+
+Tabel: chat_messages
+  id, chat_session_id (fk), message, is_admin (bool), created_at, updated_at
+
+Tabel: activity_logs
+  id, user_id (nullable fk), action, description (nullable), subject_type (nullable), subject_id (nullable), ip_address (45, nullable), user_agent (text, nullable), properties (json, nullable), created_at, updated_at
+  index: (user_id, created_at), action
+
+PROFIL PENULIS
+
+Penulis bernama Varis Nur Rizal, peserta didik kelas XI Program Keahlian Rekayasa Perangkat Lunak (RPL) di SMK Negeri 4 Malang, NIS 25579/02088.0411. Memiliki minat di bidang pengembangan perangkat lunak, khususnya website, desain antarmuka (UI/UX), dan pengelolaan basis data.
+
+Pembimbing: Septi Retno Desi Purnoningtyas, S.Pd.
+Sekolah: SMK Negeri 4 Kota Malang, Jl. Tanimbar No.22 Malang, Telp. 0341-353798.

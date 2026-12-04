@@ -11,6 +11,17 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="md:col-span-2 space-y-6">
             <!-- Informasi Produk -->
@@ -19,7 +30,7 @@
                 </h2>
                 <div class="flex items-center gap-4">
                     <img src="{{ $pesanan->keripik->gambar_url ?: 'https://via.placeholder.com/80' }}"
-                        class="w-20 h-20 object-cover rounded border border-stone-200">
+                        class="w-20 h-20 object-contain rounded border border-stone-200">
                     <div>
                         <h3 class="font-bold text-stone-900">{{ $pesanan->keripik->nama }}</h3>
                         <p class="text-sm text-stone-500 mt-1">
@@ -51,6 +62,12 @@
                         <span class="block text-stone-500 mb-1">Alamat Lengkap</span>
                         <span class="font-semibold text-stone-900">{{ $pesanan->alamat }}</span>
                     </div>
+                    @if ($pesanan->patokan)
+                        <div class="sm:col-span-2">
+                            <span class="block text-stone-500 mb-1">Patokan Lokasi</span>
+                            <span class="font-semibold text-stone-900">{{ $pesanan->patokan }}</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -66,15 +83,15 @@
                         <label class="block text-sm font-semibold text-stone-700 mb-2">Ubah Status</label>
                         <select name="status"
                             class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-green">
-                            <option value="pending" {{ $pesanan->status == 'pending' ? 'selected' : '' }}>Pending
+                            <option value="pending" {{ $pesanan->status == 'pending' ? 'selected' : '' }}>Menunggu Pembayaran
                             </option>
                             <option value="dibayar" {{ $pesanan->status == 'dibayar' ? 'selected' : '' }}>Dibayar
                             </option>
-                            <option value="diproses" {{ $pesanan->status == 'diproses' ? 'selected' : '' }}>Diproses
+                            <option value="diproses" {{ $pesanan->status == 'diproses' ? 'selected' : '' }}>Sedang Diproses
                             </option>
                             <option value="dikirim" {{ $pesanan->status == 'dikirim' ? 'selected' : '' }}>Sedang Dikirim
                             </option>
-                            <option value="selesai" {{ $pesanan->status == 'selesai' ? 'selected' : '' }}>Telah Diterima
+                            <option value="selesai" {{ $pesanan->status == 'selesai' ? 'selected' : '' }}>Selesai
                             </option>
                             <option value="batal" {{ $pesanan->status == 'batal' ? 'selected' : '' }}>Dibatalkan</option>
                         </select>
@@ -86,7 +103,7 @@
                             placeholder="Contoh: JNE1234567890"
                             class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-green">
                         @error('nomor_resi')
-                            <span class="text-xs text-green-500">{{ $message }}</span>
+                            <span class="text-xs text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -96,7 +113,7 @@
                             value="{{ $pesanan->tanggal_dikirim?->format('Y-m-d') }}"
                             class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-green">
                         @error('tanggal_dikirim')
-                            <span class="text-xs text-green-500">{{ $message }}</span>
+                            <span class="text-xs text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -106,7 +123,7 @@
                             value="{{ $pesanan->tanggal_diterima?->format('Y-m-d') }}"
                             class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-green">
                         @error('tanggal_diterima')
-                            <span class="text-xs text-green-500">{{ $message }}</span>
+                            <span class="text-xs text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -116,7 +133,7 @@
                             value="{{ $pesanan->estimasi_tiba?->format('Y-m-d') }}"
                             class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-green">
                         @error('estimasi_tiba')
-                            <span class="text-xs text-green-500">{{ $message }}</span>
+                            <span class="text-xs text-red-500">{{ $message }}</span>
                         @enderror
                     </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use Illuminate\Http\JsonResponse;
@@ -67,6 +68,8 @@ class ChatController extends Controller
             'is_admin' => false,
             'user_id' => auth()->id(),
         ]);
+
+        ActivityLog::record('send_chat', 'Mengirim pesan chat.', $session, ['message' => $request->input('message')]);
 
         return response()->json([
             'success' => true,

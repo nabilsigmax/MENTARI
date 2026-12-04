@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $keripik->nama }} - Keripik Mentari</title>
+    <title>{{ $keripik->nama }} - YeneRo</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -29,7 +29,7 @@
         }
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
     <style>
         /* Sembunyikan panah input number */
         input[type=number]::-webkit-inner-spin-button,
@@ -43,82 +43,7 @@
 </head>
 
 <body class="bg-mentari-gray font-sans text-stone-800">
-    <header class="sticky top-0 z-40 border-b border-stone-200 bg-white">
-        <div class="bg-mentari-green text-white text-xs sm:text-sm py-2 px-4 font-medium tracking-wide overflow-hidden">
-            <marquee behavior="scroll" direction="left" scrollamount="10">
-                🛡️ Garansi Kerenyahan 100% & Ter sertifikasi Halal MUI: Kami Menjamin Keripik Apel Khas Malang Tetap Renyah, Aman, dan Higienis Sampai ke Tangan Anda dengan Pengiriman Ekstra Aman ke Seluruh Kota di Indonesia!
-            </marquee>
-        </div>
-
-        <!-- MAIN NAVBAR -->
-        <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                <div class="flex items-center justify-between h-20 gap-4">
-                    <!-- Logo Brand + Slogan -->
-                    <a href="/" class="flex items-center gap-3 shrink-0 group" title="Kembali ke Beranda">
-                        <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari Logo" class="h-12 sm:h-14 w-auto object-contain transition group-hover:scale-105">
-                        <div class="hidden sm:block border-l border-stone-200 pl-3">
-                            <span class="text-xs text-stone-500 font-bold tracking-wide block leading-tight">Oleh-Oleh Khas Malang</span>
-                        </div>
-                    </a>
-
-                    <!-- Actions (Transaksional & Akun) -->
-                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <a href="{{ route('orders.index') }}" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-stone-700 bg-stone-100 hover:bg-stone-200 hover:text-mentari-red transition" title="Cek Status Pesanan">
-                            <i data-lucide="package-search" class="h-4 w-4 text-mentari-red"></i>
-                            <span class="hidden xs:inline">Cek Pesanan</span>
-                        </a>
-
-                        <button @click="cartOpen = true" class="relative rounded-full p-2.5 text-stone-700 transition hover:bg-stone-100" title="Keranjang">
-                            <i data-lucide="shopping-bag" class="h-5 w-5"></i>
-                            <span x-show="cartCount > 0" x-text="cartCount" class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-mentari-red text-[10px] font-bold text-white"></span>
-                        </button>
-
-                        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                            <button @click="open = !open" class="flex items-center gap-1.5 rounded-full p-2 sm:pl-2.5 sm:pr-3 text-stone-700 transition hover:bg-stone-100" title="Akun">
-                                <i data-lucide="user-circle" class="h-5 w-5"></i>
-                                @auth
-                                    <span class="hidden lg:block text-xs font-bold max-w-[100px] truncate">{{ auth()->user()->name }}</span>
-                                @endauth
-                                <i data-lucide="chevron-down" class="h-3.5 w-3.5 hidden sm:block"></i>
-                            </button>
-
-                            <div x-show="open" x-cloak x-transition class="absolute right-0 mt-2 w-56 rounded-xl border border-stone-200 bg-white shadow-lg overflow-hidden text-xs">
-                                @guest
-                                    <div class="p-2 space-y-1">
-                                        <a href="{{ route('login') }}" class="block rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">Masuk</a>
-                                        <a href="{{ route('register') }}" class="block rounded-lg bg-mentari-green px-3 py-2 font-bold text-white text-center hover:bg-mentari-green-dark">Daftar</a>
-                                    </div>
-                                @endguest
-
-                                @auth
-                                    <div class="px-4 py-3 border-b border-stone-100">
-                                        <p class="font-bold text-stone-800">{{ auth()->user()->name }}</p>
-                                        <p class="text-stone-500 text-[11px]">{{ auth()->user()->email }}</p>
-                                    </div>
-                                    <div class="p-2 space-y-1">
-                                        @if (auth()->user()->isAdmin())
-                                            <a href="{{ route('admin.keripik.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-stone-50">
-                                                <i data-lucide="shield-check" class="h-3.5 w-3.5 text-mentari-red"></i>
-                                                <span>Dashboard Admin</span>
-                                            </a>
-                                        @endif
-                                        <form method="POST" action="{{ route('logout') }}">
-                                            @csrf
-                                            <button type="submit" class="w-full text-left flex items-center gap-2 rounded-lg px-3 py-2 font-bold text-stone-700 hover:bg-red-50 hover:text-mentari-red">
-                                                <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
-                                                <span>Logout</span>
-                                            </button>
-                                        </form>
-                                    </div>
-                                @endauth
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
+    <x-site-header :has-cart="true" />
 
     <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6" x-data="{
             qty: 1,
@@ -130,7 +55,7 @@
                 return 'Rp' + Number(v).toLocaleString('id-ID')
             },
             orderViaWhatsApp() {
-                const message = `Halo Keripik Mentari, saya ingin pesan ${this.productName} (${this.productWeight}) sebanyak ${this.qty} pcs. Mohon informasi ketersediaan stok dan ongkir.`;
+                const message = `Halo YeneRo, saya ingin pesan ${this.productName} (${this.productWeight}) sebanyak ${this.qty} pcs. Mohon informasi ketersediaan stok dan ongkir.`;
                 window.open('https://wa.me/6281234567890?text=' + encodeURIComponent(message), '_blank')
             }
         }">
@@ -145,12 +70,12 @@
         </nav>
 
         <!-- Product Main Section -->
-        <section class="rounded-sm bg-white shadow-sm flex flex-col md:flex-row p-4 md:p-6 gap-8">
+        <section data-motion-card class="rounded-sm bg-white shadow-sm flex flex-col md:flex-row p-4 md:p-6 gap-8">
             <!-- Left: Image Gallery -->
             <div class="w-full md:w-5/12 shrink-0">
                 <div class="aspect-square overflow-hidden border border-stone-100 bg-stone-50">
                     @if ($keripik->gambar_url)
-                        <img src="{{ $keripik->gambar_url }}" alt="{{ $keripik->nama }}" class="h-full w-full object-cover">
+                        <img src="{{ $keripik->gambar_url }}" alt="{{ $keripik->nama }}" class="h-full w-full object-contain">
                     @else
                         <div class="flex h-full items-center justify-center text-stone-400">
                             <i data-lucide="image" class="h-16 w-16 opacity-50"></i>
@@ -161,7 +86,7 @@
                 <div class="mt-4 flex gap-2 overflow-x-auto">
                     @if ($keripik->gambar_url)
                         <div class="w-20 h-20 shrink-0 border-2 border-mentari-red cursor-pointer">
-                            <img src="{{ $keripik->gambar_url }}" class="w-full h-full object-cover">
+                            <img src="{{ $keripik->gambar_url }}" class="w-full h-full object-contain">
                         </div>
                     @endif
                 </div>
@@ -243,6 +168,114 @@
             <h2 class="mt-4 bg-stone-50 px-4 py-3 text-lg font-medium text-stone-900">Deskripsi Produk</h2>
             <p class="mt-4 whitespace-pre-line px-4 text-sm leading-relaxed text-stone-700">{{ $keripik->deskripsi ?: 'Belum ada deskripsi untuk produk ini.' }}</p>
         </section>
+
+        <!-- Ulasan Produk (existing reviews) -->
+        <section class="mt-4 rounded-sm bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-medium text-stone-900">Ulasan Produk</h2>
+                @php
+                    $avgRating = $keripik->ulasans->count() ? round($keripik->ulasans->avg('rating'), 1) : 0;
+                    $jumlahUlasan = $keripik->ulasans->count();
+                @endphp
+                <div class="flex items-center gap-2 text-sm text-stone-600">
+                    <span class="font-bold text-mentari-red">{{ $avgRating }}</span>
+                    <span>/ 5</span>
+                    <span class="text-stone-400">({{ $jumlahUlasan }} ulasan)</span>
+                </div>
+            </div>
+
+            @if (session('success'))
+                <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <div class="space-y-4">
+                @forelse ($keripik->ulasans as $ulasan)
+                    <div class="border-b border-stone-100 pb-4 last:border-0">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-bold text-stone-800">{{ $ulasan->user->name ?? 'Pengguna' }}</p>
+                                <p class="text-xs text-stone-400">{{ $ulasan->created_at->translatedFormat('d M Y') }}</p>
+                            </div>
+                            <div class="flex items-center gap-1 text-amber-500 text-sm font-bold">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <span class="{{ $i <= $ulasan->rating ? 'text-amber-500' : 'text-stone-300' }}">★</span>
+                                @endfor
+                            </div>
+                        </div>
+                        @if ($ulasan->komentar)
+                            <p class="mt-2 text-sm text-stone-700 whitespace-pre-line">{{ $ulasan->komentar }}</p>
+                        @endif
+                        @auth
+                            @if (auth()->user()->isAdmin() && $ulasan->user_id !== auth()->id())
+                                <form action="{{ route('ulasan.destroy', $ulasan) }}" method="POST" class="mt-2">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs text-red-600 hover:underline">Hapus (admin)</button>
+                                </form>
+                            @endif
+                        @endauth
+                    </div>
+                @empty
+                    <p class="text-sm text-stone-500">Belum ada ulasan untuk produk ini.</p>
+                @endforelse
+            </div>
+        </section>
+
+        <!-- Form Input Ulasan (terpisah) -->
+        <section class="mt-4 rounded-sm bg-white p-6 shadow-sm">
+            <h2 class="text-lg font-medium text-stone-900 mb-4">Tulis Ulasan</h2>
+            @auth
+                @php
+                    $ulasanSaya = $keripik->ulasans->firstWhere('user_id', auth()->id());
+                @endphp
+                <form action="{{ route('ulasan.store', $keripik) }}" method="POST" class="border border-stone-200 rounded-xl p-4">
+                    @csrf
+                    <p class="text-sm font-semibold text-stone-700 mb-2">
+                        {{ $ulasanSaya ? 'Perbarui ulasan Anda' : 'Bagikan pengalaman Anda' }}
+                    </p>
+                    <div class="mb-3">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Rating</label>
+                        <select name="rating" class="border border-stone-200 rounded-lg text-sm px-3 py-2" required>
+                            @for ($i = 5; $i >= 1; $i--)
+                                <option value="{{ $i }}" {{ ($ulasanSaya && $ulasanSaya->rating === $i) ? 'selected' : '' }}>
+                                    {{ $i }} bintang
+                                </option>
+                            @endfor
+                        </select>
+                        @error('rating')
+                            <span class="text-xs text-red-500">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-xs font-semibold text-stone-600 mb-1">Komentar (opsional)</label>
+                        <textarea name="komentar" rows="3" class="w-full border border-stone-200 rounded-lg text-sm px-3 py-2" placeholder="Bagikan pengalaman Anda...">{{ old('komentar', $ulasanSaya->komentar ?? '') }}</textarea>
+                        @error('komentar')
+                            <span class="text-xs text-red-500">{{ $message }}</span>
+                        @enderror
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="submit" class="bg-mentari-green text-white font-bold px-4 py-2 rounded-lg hover:bg-mentari-green-dark transition text-sm">
+                            {{ $ulasanSaya ? 'Perbarui' : 'Kirim Ulasan' }}
+                        </button>
+                    </div>
+                </form>
+                @if ($ulasanSaya)
+                    <form action="{{ route('ulasan.destroy', $ulasanSaya) }}" method="POST" class="inline-block mt-3">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="border border-red-300 text-red-600 font-bold px-4 py-2 rounded-lg hover:bg-red-50 transition text-sm">
+                            Hapus
+                        </button>
+                    </form>
+                @endif
+            @else
+                <p class="text-sm text-stone-500">
+                    <a href="{{ route('login') }}" class="text-mentari-red font-semibold hover:underline">Masuk</a> untuk memberi ulasan.
+                </p>
+            @endauth
+        </section>
     </main>
 
     <!-- FLOATING CHAT WIDGET -->
@@ -270,7 +303,7 @@
                         <i data-lucide="headphones" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h4 class="font-bold text-sm">Chat Keripik Mentari</h4>
+                        <h4 class="font-bold text-sm">Chat YeneRo</h4>
                         <p class="text-[11px] text-green-100">Kami siap membantu Anda</p>
                     </div>
                 </div>
@@ -293,7 +326,7 @@
             <!-- Chat Messages -->
             <template x-if="nameSubmitted">
                 <div class="flex-1 flex flex-col overflow-hidden">
-                    <div x-ref="chatBody" class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div x-ref="chatBody" data-lenis-prevent class="flex-1 overflow-y-auto p-4 space-y-3">
                         <!-- Welcome message -->
                         <div class="flex justify-start" x-show="chatMessages.length === 0">
                             <div class="bg-stone-100 text-stone-700 rounded-2xl rounded-bl-sm px-4 py-2.5 max-w-[80%] shadow-xs">
@@ -332,6 +365,9 @@
     </div>
 
     <!-- Scripts -->
+    <script src="{{ asset('js/motion.min.js') }}"></script>
+    <script src="{{ asset('js/lenis.min.js') }}"></script>
+    <script src="{{ asset('js/ui-motion.js') }}"></script>
     <script>
         // Init Lucide Icons
         document.addEventListener('DOMContentLoaded', () => lucide.createIcons());

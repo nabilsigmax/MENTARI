@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#DC2626">
 
-    <title>{{ $title ?? 'Admin Dashboard' }} - Keripik Mentari</title>
+    <title>{{ $title ?? 'Admin Dashboard' }} - YeneRo</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -45,7 +45,7 @@
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
 
     <style>
         [x-cloak] {
@@ -70,11 +70,10 @@
             <!-- Sidebar Header -->
             <div class="flex items-center justify-between px-6 h-20 border-b border-stone-200 shrink-0">
                 <a href="{{ route('admin.keripik.index') }}" class="flex items-center gap-3 group">
-                    <img src="{{ asset('images/logo.png') }}" alt="Keripik Mentari"
+                    <img src="{{ asset('images/logo.png') }}" alt="YeneRo"
                         class="h-11 w-auto object-contain group-hover:scale-105 transition">
                     <div>
-                        <span
-                            class="text-lg font-black text-mentari-red tracking-tight block leading-none">MENTARI</span>
+                                
                         <span
                             class="text-[11px] font-bold text-stone-500 uppercase tracking-wider mt-0.5 block">Admin
                             Dashboard</span>
@@ -90,6 +89,12 @@
             <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-1">
                 <p class="px-3 pb-2 text-[10px] font-black uppercase tracking-widest text-stone-400">Menu</p>
 
+                <a href="{{ route('admin.dashboard') }}"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.dashboard') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+                    <span>Dashboard</span>
+                </a>
+
                 <a href="{{ route('admin.keripik.index') }}"
                     class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.keripik.*') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
                     <i data-lucide="package" class="w-5 h-5 shrink-0"></i>
@@ -102,10 +107,28 @@
                     <span>Kategori</span>
                 </a>
 
+                <a href="{{ route('admin.banner.index') }}"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.banner.*') || request()->routeIs('admin.banners.*') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="image" class="w-5 h-5 shrink-0"></i>
+                    <span>Banner</span>
+                </a>
+
                 <a href="{{ route('admin.pesanan.index') }}"
                     class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.pesanan.*') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
                     <i data-lucide="shopping-cart" class="w-5 h-5 shrink-0"></i>
                     <span>Pesanan</span>
+                </a>
+
+                <a href="{{ route('admin.ulasan.index') }}"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.ulasan.*') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="star" class="w-5 h-5 shrink-0"></i>
+                    <span>Ulasan</span>
+                </a>
+
+                <a href="{{ route('admin.users.index') }}"
+                    class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold transition {{ request()->routeIs('admin.users.*') ? 'bg-green-50 text-mentari-green' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+                    <span>Pengguna</span>
                 </a>
 
                 <a href="{{ route('admin.chat.index') }}"
@@ -164,7 +187,7 @@
                         class="w-10 h-10 rounded-xl border border-stone-200 text-stone-600 flex items-center justify-center">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <span class="text-sm font-black text-mentari-red tracking-tight">MENTARI</span>
+                    <span class="text-sm font-black text-mentari-red tracking-tight">YENERO</span>
                     <a href="{{ url('/') }}"
                         class="w-10 h-10 rounded-xl border border-stone-200 text-stone-600 flex items-center justify-center">
                         <i data-lucide="globe" class="w-4 h-4"></i>
@@ -212,7 +235,7 @@
             <!-- ADMIN FOOTER -->
             <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-500">
                 <div class="px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <p>&copy; {{ date('Y') }} <strong>Keripik Mentari Malang</strong>. Panel Pengelolaan Produk.</p>
+                    <p>&copy; {{ date('Y') }} <strong>YeneRo Malang</strong>. Panel Pengelolaan Produk.</p>
                     <p class="text-stone-400">Oleh-Oleh Khas Malang & Kota Batu</p>
                 </div>
             </footer>

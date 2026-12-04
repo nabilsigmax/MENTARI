@@ -7,6 +7,17 @@
     </div>
 
     <!-- Filter & Search -->
+    @if (session('success'))
+        <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="bg-white p-4 rounded-xl border border-stone-200 mb-6 shadow-xs flex flex-col sm:flex-row gap-4 justify-between items-center">
         <form action="{{ route('admin.pesanan.index') }}" method="GET" class="flex flex-1 w-full gap-2">
             <div class="relative flex-1 max-w-md">
@@ -17,11 +28,11 @@
             </div>
             <select name="status" class="border border-stone-200 rounded-lg text-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-mentari-red">
                 <option value="">Semua Status</option>
-                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
                 <option value="dibayar" {{ request('status') == 'dibayar' ? 'selected' : '' }}>Dibayar</option>
-                <option value="diproses" {{ request('status') == 'diproses' ? 'selected' : '' }}>Diproses</option>
+                <option value="diproses" {{ request('status') == 'diproses' ? 'selected' : '' }}>Sedang Diproses</option>
                 <option value="dikirim" {{ request('status') == 'dikirim' ? 'selected' : '' }}>Sedang Dikirim</option>
-                <option value="selesai" {{ request('status') == 'selesai' ? 'selected' : '' }}>Telah Diterima</option>
+                <option value="selesai" {{ request('status') == 'selesai' ? 'selected' : '' }}>Selesai</option>
                 <option value="batal" {{ request('status') == 'batal' ? 'selected' : '' }}>Dibatalkan</option>
             </select>
             <button type="submit" class="bg-stone-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-black transition">Filter</button>
@@ -71,11 +82,11 @@
                                     ];
                                     $color = $colors[$pesanan->status] ?? 'bg-stone-100 text-stone-800';
                                     $label = [
-                                        'pending' => 'Pending',
+                                        'pending' => 'Menunggu Pembayaran',
                                         'dibayar' => 'Dibayar',
-                                        'diproses' => 'Diproses',
+                                        'diproses' => 'Sedang Diproses',
                                         'dikirim' => 'Sedang Dikirim',
-                                        'selesai' => 'Telah Diterima',
+                                        'selesai' => 'Selesai',
                                         'batal' => 'Dibatalkan',
                                     ][$pesanan->status] ?? $pesanan->status;
                                 @endphp
@@ -89,11 +100,11 @@
                                         @csrf
                                         @method('PUT')
                                         <select name="status" class="border border-stone-200 rounded-lg text-xs px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-mentari-red">
-                                            <option value="pending" {{ $pesanan->status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                            <option value="pending" {{ $pesanan->status == 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
                                             <option value="dibayar" {{ $pesanan->status == 'dibayar' ? 'selected' : '' }}>Dibayar</option>
-                                            <option value="diproses" {{ $pesanan->status == 'diproses' ? 'selected' : '' }}>Diproses</option>
+                                            <option value="diproses" {{ $pesanan->status == 'diproses' ? 'selected' : '' }}>Sedang Diproses</option>
                                             <option value="dikirim" {{ $pesanan->status == 'dikirim' ? 'selected' : '' }}>Sedang Dikirim</option>
-                                            <option value="selesai" {{ $pesanan->status == 'selesai' ? 'selected' : '' }}>Telah Diterima</option>
+                                            <option value="selesai" {{ $pesanan->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
                                             <option value="batal" {{ $pesanan->status == 'batal' ? 'selected' : '' }}>Dibatalkan</option>
                                         </select>
                                         <button type="submit" class="bg-mentari-red hover:bg-mentari-red-dark text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition">

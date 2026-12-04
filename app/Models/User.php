@@ -22,6 +22,16 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function pesanans()
+    {
+        return $this->hasMany(Pesanan::class);
+    }
+
+    public function ulasans()
+    {
+        return $this->hasMany(Ulasan::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

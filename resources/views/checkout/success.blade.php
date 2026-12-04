@@ -4,11 +4,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pesanan Berhasil - Keripik Mentari</title>
+    <title>Pesanan Berhasil - YeneRo</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -30,11 +31,15 @@
             }
         }
     </script>
+    <style>[x-cloak]{display:none !important;}</style>
 </head>
 
-<body class="bg-mentari-gray font-sans text-stone-800 flex items-center justify-center min-h-screen">
+<body class="bg-mentari-gray font-sans text-stone-800">
+    <x-site-header />
 
-    <div class="max-w-md w-full bg-white p-8 rounded-sm shadow-sm text-center">
+    <main class="flex items-center justify-center min-h-[calc(100vh-140px)] p-4">
+
+    <div data-motion-card class="max-w-md w-full bg-white p-8 rounded-sm shadow-sm text-center">
         <div
             class="w-16 h-16 bg-green-100 text-mentari-green rounded-full flex items-center justify-center mx-auto mb-4">
             <i data-lucide="check-circle" class="w-8 h-8"></i>
@@ -66,7 +71,7 @@
         <div class="space-y-3">
             @php
                 $waText = urlencode(
-                    'Halo Keripik Mentari, saya sudah order dengan ID #ORD-' .
+                    'Halo YeneRo, saya sudah order dengan ID #ORD-' .
                         str_pad($pesanan->id, 4, '0', STR_PAD_LEFT) .
                         '.',
                 );
@@ -85,7 +90,11 @@
             </a>
         </div>
     </div>
+    </main>
 
+    <script src="{{ asset('js/motion.min.js') }}"></script>
+    <script src="{{ asset('js/lenis.min.js') }}"></script>
+    <script src="{{ asset('js/ui-motion.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
     </script>

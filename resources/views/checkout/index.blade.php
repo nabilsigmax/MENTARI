@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Checkout - Keripik Mentari</title>
+    <title>Checkout - YeneRo</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -28,7 +28,7 @@
         }
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ asset('js/lucide.min.js') }}"></script>
     <style>
         [x-cloak] { display: none !important; }
         /* Sembunyikan panah input number */
@@ -62,27 +62,7 @@
         }
     }"
 >
-    <!-- Header Minimalis & Aman -->
-    <header class="bg-white border-b border-stone-200 h-20 flex items-center sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-10 sm:h-12 w-auto transition-transform group-hover:scale-105">
-                <div class="hidden sm:block border-l-2 border-stone-200 pl-3">
-                    <span class="text-lg font-extrabold tracking-tight text-stone-900">Checkout</span>
-                </div>
-            </a>
-            <div class="flex items-center gap-4">
-                <div class="hidden sm:flex items-center gap-1.5 text-mentari-green text-sm font-bold bg-green-50 px-3 py-1.5 rounded-full">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Pembayaran Aman
-                </div>
-                <a href="{{ route('keripik.show', $keripik->id) }}" class="text-sm font-bold text-stone-500 hover:text-mentari-red transition-colors flex items-center gap-1">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    Batal
-                </a>
-            </div>
-        </div>
-    </header>
+    <x-site-header />
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <form 
@@ -103,7 +83,7 @@
             <div class="w-full lg:w-2/3 space-y-6 sm:space-y-8">
                 
                 <!-- Data Pengiriman -->
-                <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-stone-200/60">
+                <section data-motion-card class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-stone-200/60">
                     <div class="flex items-center gap-3 mb-6">
                         <div class="w-10 h-10 rounded-full bg-mentari-green/10 flex items-center justify-center text-mentari-green shrink-0">
                             <i data-lucide="map-pin" class="w-5 h-5"></i>
@@ -147,11 +127,18 @@
                                 class="w-full rounded-xl border-0 bg-stone-50 px-4 py-3.5 text-stone-900 shadow-sm ring-1 ring-inset ring-stone-200 transition focus:bg-white focus:ring-2 focus:ring-inset focus:ring-mentari-green outline-none resize-none"
                                 placeholder="Nama jalan, gedung, no. rumah, RT/RW, kelurahan, kecamatan, kota">{{ old('alamat', auth()->user()->alamat ?? '') }}</textarea>
                         </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Patokan Lokasi (opsional)</label>
+                            <input type="text" name="patokan" value="{{ old('patokan') }}"
+                                class="w-full rounded-xl border-0 bg-stone-50 px-4 py-3.5 text-stone-900 shadow-sm ring-1 ring-inset ring-stone-200 transition focus:bg-white focus:ring-2 focus:ring-inset focus:ring-mentari-green outline-none"
+                                placeholder="Contoh: dekat masjid, sebelah warung biru, pagar hitam">
+                        </div>
                     </div>
                 </section>
 
                 <!-- Pembayaran -->
-                <section class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-stone-200/60">
+                <section data-motion-card class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-stone-200/60">
                     <div class="flex items-center gap-3 mb-6">
                         <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
                             <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -179,7 +166,7 @@
                                 </div>
                                 <div class="flex-1">
                                     <p class="text-sm font-bold text-stone-900">Transfer BCA</p>
-                                    <p class="text-xs text-stone-500 mt-0.5">1234567890 (Keripik Mentari)</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">1234567890 (YeneRo)</p>
                                 </div>
                                 <!-- Lingkaran Aktif -->
                                 <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
@@ -204,7 +191,7 @@
                                 </div>
                                 <div class="flex-1">
                                     <p class="text-sm font-bold text-stone-900">Transfer Mandiri</p>
-                                    <p class="text-xs text-stone-500 mt-0.5">0987654321 (Keripik Mentari)</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">0987654321 (YeneRo)</p>
                                 </div>
                                 <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
                                      :class="metode === 'Mandiri' ? 'border-mentari-green' : 'border-stone-300'">
@@ -214,7 +201,103 @@
                             </div>
                         </label>
 
-                        <!-- Option 3: COD -->
+                        <!-- Option 3: QRIS -->
+                        <label class="relative flex cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition"
+                               :class="metode === 'QRIS' ? 'border-mentari-green' : 'border-stone-200 hover:border-purple-200'">
+                            <input type="radio" name="metode_pembayaran" value="QRIS" x-model="metode" class="sr-only">
+
+                            <div class="pointer-events-none absolute -inset-px rounded-xl border-2 transition"
+                                 :class="metode === 'QRIS' ? 'border-mentari-green' : 'border-transparent'"></div>
+
+                            <div class="flex items-center gap-4 w-full">
+                                <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 shrink-0">
+                                    <i data-lucide="qr-code" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-stone-900">QRIS</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Scan kode QR dengan e-wallet / m-banking</p>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
+                                     :class="metode === 'QRIS' ? 'border-mentari-green' : 'border-stone-300'">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-mentari-green transition-transform duration-200"
+                                         :class="metode === 'QRIS' ? 'scale-100' : 'scale-0'"></div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Option 4: GoPay -->
+                        <label class="relative flex cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition"
+                               :class="metode === 'GoPay' ? 'border-mentari-green' : 'border-stone-200 hover:border-green-200'">
+                            <input type="radio" name="metode_pembayaran" value="GoPay" x-model="metode" class="sr-only">
+
+                            <div class="pointer-events-none absolute -inset-px rounded-xl border-2 transition"
+                                 :class="metode === 'GoPay' ? 'border-mentari-green' : 'border-transparent'"></div>
+
+                            <div class="flex items-center gap-4 w-full">
+                                <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center text-green-600 shrink-0">
+                                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-stone-900">GoPay</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Bayar dengan GoPay (e-wallet)</p>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
+                                     :class="metode === 'GoPay' ? 'border-mentari-green' : 'border-stone-300'">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-mentari-green transition-transform duration-200"
+                                         :class="metode === 'GoPay' ? 'scale-100' : 'scale-0'"></div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Option 5: ShopeePay -->
+                        <label class="relative flex cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition"
+                               :class="metode === 'ShopeePay' ? 'border-mentari-green' : 'border-stone-200 hover:border-orange-200'">
+                            <input type="radio" name="metode_pembayaran" value="ShopeePay" x-model="metode" class="sr-only">
+
+                            <div class="pointer-events-none absolute -inset-px rounded-xl border-2 transition"
+                                 :class="metode === 'ShopeePay' ? 'border-mentari-green' : 'border-transparent'"></div>
+
+                            <div class="flex items-center gap-4 w-full">
+                                <div class="w-10 h-10 bg-orange-50 rounded-lg flex items-center justify-center text-orange-600 shrink-0">
+                                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-stone-900">ShopeePay</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Bayar dengan ShopeePay (e-wallet)</p>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
+                                     :class="metode === 'ShopeePay' ? 'border-mentari-green' : 'border-stone-300'">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-mentari-green transition-transform duration-200"
+                                         :class="metode === 'ShopeePay' ? 'scale-100' : 'scale-0'"></div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Option 6: Kartu Kredit -->
+                        <label class="relative flex cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition"
+                               :class="metode === 'Kartu Kredit' ? 'border-mentari-green' : 'border-stone-200 hover:border-indigo-200'">
+                            <input type="radio" name="metode_pembayaran" value="Kartu Kredit" x-model="metode" class="sr-only">
+
+                            <div class="pointer-events-none absolute -inset-px rounded-xl border-2 transition"
+                                 :class="metode === 'Kartu Kredit' ? 'border-mentari-green' : 'border-transparent'"></div>
+
+                            <div class="flex items-center gap-4 w-full">
+                                <div class="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center text-indigo-600 shrink-0">
+                                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-bold text-stone-900">Kartu Kredit</p>
+                                    <p class="text-xs text-stone-500 mt-0.5">Visa/Mastercard (sandbox: 4811 1111 1111 1114)</p>
+                                </div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition"
+                                     :class="metode === 'Kartu Kredit' ? 'border-mentari-green' : 'border-stone-300'">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-mentari-green transition-transform duration-200"
+                                         :class="metode === 'Kartu Kredit' ? 'scale-100' : 'scale-0'"></div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Option 7: COD -->
                         <label class="relative flex cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition md:col-span-2"
                                :class="metode === 'COD' ? 'border-mentari-green' : 'border-stone-200 hover:border-green-200'">
                             <input type="radio" name="metode_pembayaran" value="COD" x-model="metode" class="sr-only">
@@ -256,14 +339,14 @@
 
             <!-- KOLOM KANAN (Ringkasan) -->
             <div class="w-full lg:w-1/3">
-                <section class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-stone-200/60 sticky top-28">
+                <section data-motion-card class="bg-white p-6 sm:p-7 rounded-2xl shadow-sm border border-stone-200/60 sticky top-28">
                     <h2 class="text-xl font-extrabold text-stone-900 mb-6">Ringkasan Pesanan</h2>
                     
                     <div class="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-2">
                         @foreach ($items as $item)
                             <div class="flex gap-4 group">
                                 <div class="w-16 h-16 shrink-0 rounded-xl bg-stone-50 border border-stone-100 overflow-hidden">
-                                    <img src="{{ $item['keripik']->gambar_url ?: 'https://via.placeholder.com/80' }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                                    <img src="{{ $item['keripik']->gambar_url ?: 'https://via.placeholder.com/80' }}" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300">
                                 </div>
                                 <div class="flex-1 pt-1">
                                     <h3 class="text-sm font-bold text-stone-900 line-clamp-2 leading-tight">{{ $item['keripik']->nama }}</h3>
@@ -327,7 +410,6 @@
                     </div>
 
                     <button type="submit" class="w-full bg-mentari-green text-white text-base font-bold py-4 rounded-xl hover:bg-mentari-green-dark transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-mentari-green/30 flex items-center justify-center gap-2">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
                         Bayar Sekarang
                     </button>
                 </section>
@@ -367,6 +449,11 @@
             </div>
         </div>
     </div>
+
+    <!-- Smooth Scroll (Lenis) & Animasi Card (Motion) -->
+    <script src="{{ asset('js/motion.min.js') }}"></script>
+    <script src="{{ asset('js/lenis.min.js') }}"></script>
+    <script src="{{ asset('js/ui-motion.js') }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => lucide.createIcons());

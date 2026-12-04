@@ -114,9 +114,9 @@
                 <div class="pt-2">
                     <span class="text-xs font-bold text-stone-600 uppercase tracking-wider block mb-2">Pratinjau Foto:</span>
                     
-                    <div class="relative w-full aspect-[4/3] rounded-2xl bg-white border border-stone-200 overflow-hidden flex items-center justify-center">
+                    <div class="relative w-full aspect-[4/3] rounded-2xl bg-stone-50 border border-stone-200 overflow-hidden flex items-center justify-center">
                         <template x-if="previewImage">
-                            <img :src="previewImage" alt="Preview Gambar" class="w-full h-full object-cover">
+                            <img :src="previewImage" alt="Preview Gambar" class="w-full h-full object-contain">
                         </template>
                         <template x-if="!previewImage">
                             <div class="text-center text-stone-400 p-4">

@@ -24,13 +24,13 @@ class AuthenticationTest extends TestCase
     public function test_user_can_register_and_is_authenticated(): void
     {
         $response = $this->post(route('register.store'), [
-            'name' => 'Admin Mentari',
+            'name' => 'Admin YeneRo',
             'email' => 'admin@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('admin.keripik.index'));
+        $response->assertRedirect(route('home'));
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'admin@example.com']);
     }
@@ -42,7 +42,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => $user->email,
             'password' => 'password123',
-        ])->assertRedirect(route('admin.keripik.index'));
+        ])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
 
