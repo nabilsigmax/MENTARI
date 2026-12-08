@@ -23,6 +23,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/rust-service/target/
 _ide_helper.php
 Homestead.json
 Homestead.yaml
