@@ -8,8 +8,6 @@ use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Midtrans\Config;
-use Midtrans\Snap;
 
 class CheckoutController extends Controller
 {
@@ -206,51 +204,28 @@ class CheckoutController extends Controller
         // Buat transaksi Midtrans Snap (mode sandbox sesuai .env)
         $snapToken = null;
         if (config('midtrans.server_key')) {
-            Config::$serverKey = config('midtrans.server_key');
-            Config::$isProduction = (bool) config('midtrans.is_production');
-            Config::$isSanitized = config('midtrans.is_sanitized', true);
-            Config::$is3ds = config('midtrans.is_3ds', true);
-
-            $itemDetails = array_map(function ($item) {
-                return [
-                    'id' => $item['keripik']->id,
-                    'price' => $item['keripik']->harga,
-                    'quantity' => $item['jumlah'],
-                    'name' => $item['keripik']->nama,
-                ];
-            }, $resolvedItems);
-
-            $enabledPayments = match ($validated['metode_pembayaran']) {
-                'BCA' => ['bca_va'],
-                'Mandiri' => ['echannel'],
-                'GoPay' => ['gopay'],
-                'ShopeePay' => ['shopeepay'],
-                'Kartu Kredit' => ['credit_card'],
-                'QRIS' => null,
-                default => null,
-            };
-
-            $params = [
+            $transactionResponse = $this->rust()->postJson('/internal/midtrans/transactions', [
                 'transaction_details' => [
                     'order_id' => $midtransOrderId,
-                    'gross_amount' => $total,
+                    'gross_amount' => (int) $total,
                 ],
-                'item_details' => $itemDetails,
+                'item_details' => array_map(function ($item) {
+                    return [
+                        'id' => (string) $item['keripik']->id,
+                        'price' => (int) $item['keripik']->harga,
+                        'quantity' => (int) $item['jumlah'],
+                        'name' => $item['keripik']->nama,
+                    ];
+                }, $resolvedItems),
                 'customer_details' => [
                     'first_name' => $validated['nama_pembeli'],
                     'phone' => $validated['no_hp'],
                 ],
-            ];
+                'enabled_payments' => $this->enabledPaymentsFor($validated['metode_pembayaran']),
+            ]);
 
-            if ($enabledPayments) {
-                $params['enabled_payments'] = $enabledPayments;
-            }
-
-            try {
-                $snapToken = Snap::getSnapToken($params);
-            } catch (\Throwable $e) {
-                Log::error('Midtrans Snap token error: '.$e->getMessage());
-                $snapToken = null;
+            if ($transactionResponse->successful()) {
+                $snapToken = (string) ($transactionResponse->json('token') ?? '');
             }
         }
 
@@ -317,13 +292,10 @@ class CheckoutController extends Controller
         //    (webhook bisa terlewat karena Midtrans tidak bisa akses 127.0.0.1)
         if ($oldOrderId !== null && $oldOrderId !== '') {
             try {
-                $baseUrl = $isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
-                $response = Http::withBasicAuth($serverKey, '')
-                    ->timeout(10)
-                    ->get($baseUrl.'/v2/'.$oldOrderId.'/status');
+                $transactionResponse = $this->rust()->get("/internal/midtrans/transactions/{$oldOrderId}/status");
 
-                if ($response->successful()) {
-                    $data = $response->json();
+                if ($transactionResponse->successful()) {
+                    $data = $transactionResponse->json();
                     $txStatus = (string) ($data['transaction_status'] ?? '');
 
                     if (in_array($txStatus, ['capture', 'settlement'], true)) {
@@ -350,11 +322,6 @@ class CheckoutController extends Controller
         }
 
         // 2) Buat Snap token baru dengan order_id baru
-        Config::$serverKey = $serverKey;
-        Config::$isProduction = $isProduction;
-        Config::$isSanitized = (bool) config('midtrans.is_sanitized', true);
-        Config::$is3ds = (bool) config('midtrans.is_3ds', true);
-
         $newOrderId = 'KM-'.time().'-'.$pesanan->id;
 
         $itemDetails = [[
@@ -364,35 +331,26 @@ class CheckoutController extends Controller
             'name' => (string) ($pesanan->keripik->nama ?? 'Produk'),
         ]];
 
-        $enabledPayments = match ($pesanan->metode_pembayaran) {
-            'BCA' => ['bca_va'],
-            'Mandiri' => ['echannel'],
-            'GoPay' => ['gopay'],
-            'ShopeePay' => ['shopeepay'],
-            'Kartu Kredit' => ['credit_card'],
-            'QRIS' => null,
-            default => null,
-        };
-
-        $params = [
-            'transaction_details' => [
-                'order_id' => $newOrderId,
-                'gross_amount' => (int) $pesanan->total_harga,
-            ],
-            'item_details' => $itemDetails,
-            'customer_details' => [
-                'first_name' => $pesanan->nama_pembeli,
-                'phone' => $pesanan->no_hp,
-            ],
-        ];
-
-        if ($enabledPayments) {
-            $params['enabled_payments'] = $enabledPayments;
-        }
+        $enabledPayments = $this->enabledPaymentsFor($pesanan->metode_pembayaran);
 
         $snapToken = null;
         try {
-            $snapToken = Snap::getSnapToken($params);
+            $transactionResponse = $this->rust()->postJson('/internal/midtrans/transactions', [
+                'transaction_details' => [
+                    'order_id' => $newOrderId,
+                    'gross_amount' => (int) $pesanan->total_harga,
+                ],
+                'item_details' => $itemDetails,
+                'customer_details' => [
+                    'first_name' => $pesanan->nama_pembeli,
+                    'phone' => $pesanan->no_hp,
+                ],
+                'enabled_payments' => $enabledPayments,
+            ]);
+
+            if ($transactionResponse->successful()) {
+                $snapToken = (string) ($transactionResponse->json('token') ?? '');
+            }
         } catch (\Throwable $e) {
             Log::error('Midtrans Snap token error: '.$e->getMessage());
             $snapToken = null;
@@ -451,5 +409,24 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('checkout.success', $pesanan->id);
+    }
+
+    private function rust()
+    {
+        return Http::baseUrl((string) config('rust.base_url'))
+            ->timeout((int) config('rust.timeout'));
+    }
+
+    private function enabledPaymentsFor(string $metode): ?array
+    {
+        return match ($metode) {
+            'BCA' => ['bca_va'],
+            'Mandiri' => ['echannel'],
+            'GoPay' => ['gopay'],
+            'ShopeePay' => ['shopeepay'],
+            'Kartu Kredit' => ['credit_card'],
+            'QRIS' => null,
+            default => null,
+        };
     }
 }

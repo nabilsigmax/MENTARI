@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
-use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class ChatController extends Controller
 {
@@ -15,29 +15,26 @@ class ChatController extends Controller
      */
     public function messages(Request $request): JsonResponse
     {
-        $session = $this->resolveSession($request);
+        $response = $this->rust()->postJson('/internal/chat/sessions/ensure', [
+            'session_id' => $request->session()->get('chat_session_id'),
+            'customer_name' => $this->customerName($request),
+            'user_id' => auth()->id(),
+        ]);
 
-        // Pastikan nama sesi selalu sinkron dengan nama akun user yang login
-        if (auth()->check()) {
-            $authName = auth()->user()->name;
-            if ($session->customer_name !== $authName) {
-                $session->update(['customer_name' => $authName]);
-            }
+        if (! $response->successful()) {
+            return response()->json(['success' => false, 'message' => 'Chat service is unavailable.'], 503);
         }
 
-        $messages = $session->messages()
-            ->orderBy('created_at', 'asc')
-            ->get()
-            ->map(fn (ChatMessage $msg) => [
-                'id' => $msg->id,
-                'message' => $msg->message,
-                'is_admin' => $msg->is_admin,
-                'created_at' => $msg->created_at->format('H:i'),
-            ]);
+        $data = $response->json();
+
+        $sessionId = (string) ($data['session_id'] ?? '');
+        if ($sessionId !== '') {
+            $request->session()->put('chat_session_id', $sessionId);
+        }
 
         return response()->json([
-            'session_id' => $session->id,
-            'messages' => $messages,
+            'session_id' => $data['session_id'] ?? '',
+            'messages' => $data['messages'] ?? [],
         ]);
     }
 
@@ -46,67 +43,63 @@ class ChatController extends Controller
      */
     public function send(Request $request): JsonResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'message' => 'required|string|max:1000',
             'customer_name' => 'nullable|string|max:100',
         ]);
 
-        $session = $this->resolveSession($request);
-
-        // Prioritas: nama dari user yang login, lalu dari request, lalu jaga yang sudah ada
-        if (auth()->check()) {
-            $authName = auth()->user()->name;
-            if ($session->customer_name !== $authName) {
-                $session->update(['customer_name' => $authName]);
-            }
-        } elseif ($request->filled('customer_name') && ! $session->customer_name) {
-            $session->update(['customer_name' => $request->input('customer_name')]);
-        }
-
-        $message = $session->messages()->create([
-            'message' => $request->input('message'),
-            'is_admin' => false,
+        $sessionResponse = $this->rust()->postJson('/internal/chat/sessions/ensure', [
+            'session_id' => $request->session()->get('chat_session_id'),
+            'customer_name' => $this->customerName($request),
             'user_id' => auth()->id(),
         ]);
 
-        ActivityLog::record('send_chat', 'Mengirim pesan chat.', $session, ['message' => $request->input('message')]);
+        if (! $sessionResponse->successful()) {
+            return response()->json(['success' => false, 'message' => 'Chat service is unavailable.'], 503);
+        }
+
+        $sessionId = (string) $sessionResponse->json('session_id');
+
+        $messageResponse = $this->rust()
+            ->postJson("/internal/chat/sessions/{$sessionId}/messages", [
+                'message' => $validated['message'],
+                'is_admin' => false,
+                'user_id' => auth()->id(),
+            ]);
+
+        if (! $messageResponse->successful()) {
+            return response()->json(['success' => false, 'message' => 'Gagal mengirim pesan chat.'], 502);
+        }
+
+        $message = $messageResponse->json('message') ?? [];
+
+        ActivityLog::record('send_chat', 'Mengirim pesan chat.', ChatSession::find($sessionId), ['message' => $validated['message']]);
 
         return response()->json([
             'success' => true,
             'message' => [
-                'id' => $message->id,
-                'message' => $message->message,
+                'id' => $message['id'] ?? null,
+                'message' => $validated['message'],
                 'is_admin' => false,
-                'created_at' => $message->created_at->format('H:i'),
+                'created_at' => $message['created_at'] ?? now()->format('H:i'),
             ],
         ]);
     }
 
-    /**
-     * Resolve or create a ChatSession for the current visitor using a session token.
-     */
-    private function resolveSession(Request $request): ChatSession
+    private function rust()
     {
-        $sessionId = $request->session()->get('chat_session_id');
+        return Http::baseUrl((string) config('rust.base_url'))
+            ->timeout((int) config('rust.timeout'));
+    }
 
-        if ($sessionId) {
-            $session = ChatSession::find($sessionId);
-            if ($session) {
-                return $session;
-            }
+    private function customerName(Request $request): string
+    {
+        if (auth()->check()) {
+            return (string) auth()->user()->name;
         }
 
-        // Gunakan nama user yang login jika tersedia
-        $defaultName = auth()->check()
-            ? auth()->user()->name
-            : ($request->input('customer_name') ?: 'Pengunjung');
+        $name = trim((string) ($request->input('customer_name') ?? ''));
 
-        $session = ChatSession::create([
-            'customer_name' => $defaultName,
-        ]);
-
-        $request->session()->put('chat_session_id', $session->id);
-
-        return $session;
+        return $name !== '' ? $name : 'Pengunjung';
     }
 }

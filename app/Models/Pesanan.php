@@ -99,13 +99,10 @@ class Pesanan extends Model
             return false;
         }
 
-        $isProduction = (bool) config('midtrans.is_production');
-        $baseUrl = $isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
-
         try {
-            $response = Http::withBasicAuth($serverKey, '')
-                ->timeout(8)
-                ->get($baseUrl.'/v2/'.$orderId.'/status');
+            $response = Http::baseUrl((string) config('rust.base_url'))
+                ->timeout((int) config('rust.timeout'))
+                ->get("/internal/midtrans/transactions/{$orderId}/status");
         } catch (\Throwable $e) {
             return false;
         }

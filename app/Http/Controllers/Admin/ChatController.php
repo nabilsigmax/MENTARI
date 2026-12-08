@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ChatSession;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 
 class ChatController extends Controller
@@ -15,14 +18,36 @@ class ChatController extends Controller
      */
     public function index(): View
     {
-        $sessions = ChatSession::withCount('messages')
-            ->with(['messages' => function ($query) {
-                $query->latest()->limit(1);
-            }])
-            ->latest('updated_at')
-            ->paginate(20);
+        $response = $this->rust()->get('/internal/chat/sessions', ['page' => 1, 'per_page' => 20]);
 
-        return view('admin.chat.index', compact('sessions'));
+        if (! $response->successful()) {
+            abort(503, 'Chat service is unavailable.');
+        }
+
+        $payload = $response->json();
+        $sessions = collect($payload['data'] ?? [])->map(function (array $session) {
+            $lastMessage = $session['last_message'] ?? null;
+
+            return (object) [
+                'id' => (int) $session['id'],
+                'customer_name' => $session['customer_name'],
+                'user_id' => $session['user_id'],
+                'messages_count' => (int) ($session['messages_count'] ?? 0),
+                'messages' => $lastMessage !== null
+                    ? collect([(object) ['message' => $lastMessage]])
+                    : collect(),
+                'updated_at' => $session['updated_at'] ? Carbon::parse($session['updated_at']) : null,
+            ];
+        });
+
+        return view('admin.chat.index', [
+            'sessions' => LengthAwarePaginator::make(
+                $sessions->values(),
+                (int) ($payload['meta']['total'] ?? $sessions->count()),
+                (int) ($payload['meta']['per_page'] ?? 20),
+                (int) ($payload['meta']['current_page'] ?? 1),
+            ),
+        ]);
     }
 
     /**
@@ -30,16 +55,42 @@ class ChatController extends Controller
      */
     public function show(ChatSession $chatSession): View
     {
-        $chatSession->load(['messages' => function ($query) {
-            $query->orderBy('created_at', 'asc');
-        }]);
+        $response = $this->rust()->get("/internal/chat/sessions/{$chatSession->id}/messages");
 
-        $sessions = ChatSession::withCount('messages')
-            ->with(['messages' => function ($query) {
-                $query->latest()->limit(1);
-            }])
-            ->latest('updated_at')
-            ->get();
+        if (! $response->successful()) {
+            abort(503, 'Chat service is unavailable.');
+        }
+
+        $chatSession->setRelation('messages', collect($response->json('messages') ?? [])->map(function (array $message) {
+            return (object) [
+                'id' => (int) ($message['id'] ?? 0),
+                'message' => $message['message'],
+                'is_admin' => (bool) ($message['is_admin'] ?? false),
+                'created_at' => isset($message['created_at'])
+                    ? Carbon::createFromFormat('H:i', (string) $message['created_at'])
+                    : now(),
+            ];
+        }));
+
+        $sessionsResponse = $this->rust()->get('/internal/chat/sessions');
+        $sessions = collect();
+
+        if ($sessionsResponse->successful()) {
+            $sessions = collect($sessionsResponse->json('data') ?? [])->map(function (array $session) {
+                $lastMessage = $session['last_message'] ?? null;
+
+                return (object) [
+                    'id' => (int) $session['id'],
+                    'customer_name' => $session['customer_name'],
+                    'user_id' => $session['user_id'],
+                    'messages_count' => (int) ($session['messages_count'] ?? 0),
+                    'messages' => $lastMessage !== null
+                        ? collect([(object) ['message' => $lastMessage, 'created_at' => $session['last_message_at']]])
+                        : collect(),
+                    'updated_at' => $session['updated_at'] ? Carbon::parse($session['updated_at']) : null,
+                ];
+            });
+        }
 
         return view('admin.chat.show', compact('chatSession', 'sessions'));
     }
@@ -49,17 +100,21 @@ class ChatController extends Controller
      */
     public function reply(Request $request, ChatSession $chatSession): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'message' => 'required|string|max:2000',
         ]);
 
-        $chatSession->messages()->create([
-            'message' => $request->input('message'),
+        $response = $this->rust()->postJson("/internal/chat/sessions/{$chatSession->id}/messages", [
+            'message' => $validated['message'],
             'is_admin' => true,
             'user_id' => auth()->id(),
         ]);
 
-        $chatSession->touch();
+        if (! $response->successful()) {
+            return redirect()
+                ->route('admin.chat.index')
+                ->with('error', 'Gagal mengirim balasan.');
+        }
 
         return redirect()
             ->route('admin.chat.show', $chatSession)
@@ -71,11 +126,16 @@ class ChatController extends Controller
      */
     public function destroy(ChatSession $chatSession): RedirectResponse
     {
-        $chatSession->messages()->delete();
-        $chatSession->delete();
+        $this->rust()->delete("/internal/chat/sessions/{$chatSession->id}");
 
         return redirect()
             ->route('admin.chat.index')
             ->with('success', 'Obrolan berhasil dihapus.');
+    }
+
+    private function rust()
+    {
+        return Http::baseUrl((string) config('rust.base_url'))
+            ->timeout((int) config('rust.timeout'));
     }
 }
